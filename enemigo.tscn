@@ -1,0 +1,38 @@
+[gd_scene format=3 uid="uid://bshn0da5pe4li"]
+
+[ext_resource type="Script" uid="uid://ra1p8tl1l6nm" path="res://enemigo.gd" id="1_becj5"]
+[ext_resource type="PackedScene" uid="uid://dpn54k5njyf24" path="res://barra_vida_enemigo.tscn" id="2_a5tj2"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bhunq"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bhunq"]
+albedo_color = Color(2.9474795, 5.6903984e-05, 6.096856e-06, 1)
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_bhunq"]
+viewport_path = NodePath("Cuerpo/SubViewport")
+
+[node name="Enemigo" type="PathFollow3D" unique_id=1180714788]
+loop = false
+script = ExtResource("1_becj5")
+
+[node name="Cuerpo" type="CharacterBody3D" parent="." unique_id=2015109864 groups=["enemigos"]]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Cuerpo" unique_id=1359469269]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 1.22, 0)
+shape = SubResource("CapsuleShape3D_bhunq")
+
+[node name="CSGCylinder3D" type="CSGCylinder3D" parent="Cuerpo" unique_id=648739748]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+material = SubResource("StandardMaterial3D_bhunq")
+
+[node name="SubViewport" type="SubViewport" parent="Cuerpo" unique_id=293409112]
+transparent_bg = true
+size = Vector2i(140, 26)
+render_target_update_mode = 4
+
+[node name="BarraVidaUI" parent="Cuerpo/SubViewport" unique_id=561472181 instance=ExtResource("2_a5tj2")]
+
+[node name="SpriteBarraVida" type="Sprite3D" parent="Cuerpo" unique_id=147938533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+billboard = 1
+texture = SubResource("ViewportTexture_bhunq")

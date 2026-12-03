@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://dbq4isgsbn2kx"]
+
+[ext_resource type="Script" uid="uid://dkaj7q838itgu" path="res://torreta.gd" id="1_k81vp"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bhunq"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1kjao"]
+albedo_color = Color(0.16849226, 0.5118274, 0.48538715, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k81vp"]
+albedo_color = Color(0.17849171, 0, 0.0012793711, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_lgngo"]
+radius = 12.0
+
+[node name="Torreta" type="StaticBody3D" unique_id=1073131547]
+script = ExtResource("1_k81vp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1115216270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("BoxShape3D_bhunq")
+
+[node name="Base" type="CSGBox3D" parent="." unique_id=338991631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+size = Vector3(1.2, 1.5, 1.2)
+material = SubResource("StandardMaterial3D_1kjao")
+
+[node name="Cabeza" type="Node3D" parent="." unique_id=1342860763]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Canon" type="CSGBox3D" parent="Cabeza" unique_id=1455109773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.4)
+size = Vector3(0.4, 0.4, 1.2)
+material = SubResource("StandardMaterial3D_k81vp")
+
+[node name="PuntoDisparo" type="Marker3D" parent="Cabeza" unique_id=1522416244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.1)
+
+[node name="Radar" type="Area3D" parent="." unique_id=1751120535]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Radar" unique_id=520234122]
+shape = SubResource("SphereShape3D_lgngo")
+
+[node name="CadenciaDisparo" type="Timer" parent="." unique_id=1906188859]
+wait_time = 0.6
+autostart = true

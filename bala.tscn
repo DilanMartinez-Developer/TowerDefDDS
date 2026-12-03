@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://k4bvx8luluvd"]
+
+[ext_resource type="Script" uid="uid://dojk6013d3i3n" path="res://bala.gd" id="1_jk513"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_bhunq"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bhunq"]
+albedo_color = Color(2.055, 2.055, 0, 1)
+
+[node name="Bala" type="Area3D" unique_id=2116250629]
+script = ExtResource("1_jk513")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=806455614]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.2, 0, 0, 0)
+shape = SubResource("SphereShape3D_bhunq")
+
+[node name="CSGSphere3D" type="CSGSphere3D" parent="." unique_id=2045656064]
+radius = 0.15
+material = SubResource("StandardMaterial3D_bhunq")

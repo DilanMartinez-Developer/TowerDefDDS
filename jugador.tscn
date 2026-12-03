@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://bo7s6wn7up6ef"]
+
+[ext_resource type="Script" uid="uid://dc3iakxx06th8" path="res://jugador.gd" id="1_omvyu"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bhunq"]
+
+[node name="Jugador" type="CharacterBody3D" unique_id=2134567890]
+script = ExtResource("1_omvyu")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=481967332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_bhunq")
+
+[node name="Cabeza" type="Node3D" parent="." unique_id=1761118606]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 1.8, 0)
+rotation_order = 0
+
+[node name="Camera3D" type="Camera3D" parent="Cabeza" unique_id=1865918581]
+current = true
+near = 0.001
+far = 2000.0
+
+[node name="RayCast3D" type="RayCast3D" parent="Cabeza/Camera3D" unique_id=977456773]
+target_position = Vector3(0, 0, -15)
+
+[node name="Mira" type="ColorRect" parent="." unique_id=763217313]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -1.1599731
+offset_top = -6.994995
+offset_right = 1.6400146
+offset_bottom = -4.1950073
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+offset_transform_enabled = true
+mouse_filter = 2
+color = Color(0, 0.8608266, 0.86212224, 1)

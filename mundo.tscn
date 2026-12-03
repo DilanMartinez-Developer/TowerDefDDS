@@ -1,0 +1,182 @@
+[gd_scene format=3 uid="uid://codqgwcumkf6e"]
+
+[ext_resource type="PackedScene" uid="uid://bo7s6wn7up6ef" path="res://jugador.tscn" id="1_6ba58"]
+[ext_resource type="Script" uid="uid://chxhh53503dqc" path="res://camino_enemigos.gd" id="2_lgngo"]
+[ext_resource type="PackedScene" uid="uid://b01f5ykjmhe8s" path="res://hud.tscn" id="3_fw4w5"]
+[ext_resource type="Script" uid="uid://by2vr2rw8nlx" path="res://puesto_tienda.gd" id="4_otwa2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_xwo6f"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_6ba58"]
+sky_material = SubResource("ProceduralSkyMaterial_xwo6f")
+
+[sub_resource type="Environment" id="Environment_lgngo"]
+background_mode = 2
+sky = SubResource("Sky_6ba58")
+glow_enabled = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1kjao"]
+albedo_color = Color(0.05160215, 0.098767385, 0.048108432, 1)
+
+[sub_resource type="Curve3D" id="Curve3D_6ba58"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -17.037268, 0, -19.826334, 0, 0, 0, 0, 0, 0, -16.983997, 1.9073486e-06, 3.4847207, 0, 0, 0, 0, 0, 0, -6.398512, 0, 3.4676814, 0, 0, 0, 0, 0, 0, -6.384488, 1.9073486e-06, -6.771544, 0, 0, 0, 0, 0, 0, -0.5938506, 1.9073486e-06, -6.744473, 0, 0, 0, 0, 0, 0, -0.5174575, 0, -13.435795, 0, 0, 0, 0, 0, 0, 10.499556, 0, -13.426695, 0, 0, 0, 0, 0, 0, 10.495678, -1.9073486e-06, -8.68936, 0, 0, 0, 0, 0, 0, 6.0495577, 0, -8.696064, 0, 0, 0, 0, 0, 0, 6.1121855, 1.9073486e-06, 1.7741423, 0, 0, 0, 0, 0, 0, 13.832574, 0, 1.8061235, 0, 0, 0, 0, 0, 0, 13.91111, -1.9073486e-06, 16.774216, 0, 0, 0, 0, 0, 0, 19.912771, 0, 16.798773),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 13
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fw4w5"]
+albedo_color = Color(1, 1, 0.49411765, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_riqys"]
+radius = 3.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sn0t7"]
+albedo_color = Color(0.5401733, 1.4367027, 0, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bhunq"]
+albedo_color = Color(0.49651974, 0.42818186, 0.2616374, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_riqys"]
+albedo_color = Color(2.2241454, 0, 0.20783983, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6f8o3"]
+albedo_color = Color(0.3735038, 0.24928898, 0.06302136, 1)
+
+[node name="Mundo" type="Node3D" unique_id=828081812]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1575698407]
+environment = SubResource("Environment_lgngo")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=731761025]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Suelo" type="CSGBox3D" parent="." unique_id=60034963]
+use_collision = true
+size = Vector3(40, 1, 40)
+material = SubResource("StandardMaterial3D_1kjao")
+
+[node name="Jugador" parent="." unique_id=2134567890 instance=ExtResource("1_6ba58")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4920163, 0)
+
+[node name="CaminoEnemigos" type="Path3D" parent="." unique_id=562335774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+curve = SubResource("Curve3D_6ba58")
+script = ExtResource("2_lgngo")
+
+[node name="Timer" type="Timer" parent="CaminoEnemigos" unique_id=1341715325]
+wait_time = 2.0
+autostart = true
+
+[node name="PuestoTienda" type="Area3D" parent="." unique_id=250224231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2799416, 2.0073636, 18.258516)
+script = ExtResource("4_otwa2")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="PuestoTienda" unique_id=1099095335]
+size = Vector3(3, 3, 3)
+material = SubResource("StandardMaterial3D_fw4w5")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PuestoTienda" unique_id=326438066]
+shape = SubResource("SphereShape3D_riqys")
+
+[node name="HUD" parent="." unique_id=315636742 instance=ExtResource("3_fw4w5")]
+
+[node name="muros (temp)" type="Node" parent="." unique_id=1124306945]
+
+[node name="salida" type="CSGBox3D" parent="muros (temp)" unique_id=692110882]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.070793, 1.4475951, 16.73871)
+size = Vector3(0.18359375, 2.1932373, 2.2720337)
+material = SubResource("StandardMaterial3D_sn0t7")
+
+[node name="muros" type="CSGBox3D" parent="muros (temp)" unique_id=1352841996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.082323, 1.0114746, 0.004486084)
+use_collision = true
+size = Vector3(0.29382324, 3.0229492, 40.1911)
+material = SubResource("StandardMaterial3D_bhunq")
+
+[node name="muros" type="CSGBox3D" parent="muros (temp)/muros" unique_id=926957495]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.2209, 0.020737171, 0.004486084)
+size = Vector3(0.29382324, 3.0229492, 40.1911)
+material = SubResource("StandardMaterial3D_bhunq")
+
+[node name="muros2" type="CSGBox3D" parent="muros (temp)/muros" unique_id=191930330]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.253126, -0.029399872, 20.07993)
+size = Vector3(0.29382324, 3.0229492, 40.1911)
+material = SubResource("StandardMaterial3D_bhunq")
+
+[node name="muros3" type="CSGBox3D" parent="muros (temp)/muros" unique_id=1862174033]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 20.25761, -0.008662701, -20.140972)
+size = Vector3(0.29382324, 3.0229492, 40.1911)
+material = SubResource("StandardMaterial3D_bhunq")
+
+[node name="salida2" type="CSGBox3D" parent="muros (temp)" unique_id=534220164]
+transform = Transform3D(0.005235962, 0, 0.9999863, 0, 1, 0, -0.9999863, 0, 0.005235962, -17.0277, 1.436576, -20.068579)
+size = Vector3(0.18359375, 2.1932373, 2.2720337)
+material = SubResource("StandardMaterial3D_riqys")
+
+[node name="caminoVisual (temp)" type="Node" parent="." unique_id=493455790]
+
+[node name="CSGBox3D" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=1647550135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.987978, 0.4704368, -8.005554)
+size = Vector3(1, 0.071777344, 24.016235)
+material = SubResource("StandardMaterial3D_6f8o3")
+
+[node name="CSGBox3D2" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=2000810437]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -11.712742, 0.47, 3.5042088)
+size = Vector3(1, 0.071777344, 9.694214)
+material = SubResource("StandardMaterial3D_6f8o3")
+
+[node name="CSGBox3D3" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=633236316]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6.388214, 0.47, -1.6456451)
+size = Vector3(1, 0.071777344, 11.283081)
+material = SubResource("StandardMaterial3D_6f8o3")
+
+[node name="CSGBox3D4" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=283918913]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -2.9613218, 0.47, -6.7567396)
+size = Vector3(1, 0.071777344, 5.8536835)
+material = SubResource("StandardMaterial3D_6f8o3")
+
+[node name="CSGBox3D9" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=1908059643]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 8.278726, 0.47, -8.704334)
+size = Vector3(1, 0.071777344, 5.4781303)
+material = SubResource("StandardMaterial3D_6f8o3")
+
+[node name="CSGBox3D12" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=45432707]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.996005, 0.47, -13.452692)
+size = Vector3(1, 0.071777344, 10.0565605)
+material = SubResource("StandardMaterial3D_6f8o3")
+
+[node name="CSGBox3D10" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=1429734745]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 9.970591, 0.47, 1.774451)
+size = Vector3(1, 0.071777344, 8.774984)
+material = SubResource("StandardMaterial3D_6f8o3")
+metadata/_edit_group_ = true
+
+[node name="CSGBox3D11" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=1847291189]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 16.692625, 0.47, 16.831945)
+size = Vector3(1, 0.071777344, 6.697796)
+material = SubResource("StandardMaterial3D_6f8o3")
+metadata/_edit_group_ = true
+
+[node name="CSGBox3D5" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=1539139982]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.5294352, 0.47, -10.611666)
+size = Vector3(1, 0.071777344, 6.6958847)
+material = SubResource("StandardMaterial3D_6f8o3")
+
+[node name="CSGBox3D6" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=839882305]
+transform = Transform3D(1, 0, 1.7484555e-07, 0, 1, 0, -1.7484555e-07, 0, 1, 13.866, 0.47, 9.300076)
+size = Vector3(1, 0.071777344, 14.103111)
+material = SubResource("StandardMaterial3D_6f8o3")
+
+[node name="CSGBox3D7" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=641106840]
+transform = Transform3D(-1, 0, -2.6226832e-07, 0, 1, 0, 2.6226832e-07, 0, -1, 10.513941, 0.47, -11.568689)
+size = Vector3(1, 0.071777344, 4.7322006)
+material = SubResource("StandardMaterial3D_6f8o3")
+
+[node name="CSGBox3D8" type="CSGBox3D" parent="caminoVisual (temp)" unique_id=293237590]
+transform = Transform3D(1, 0, 5.2453663e-07, 0, 1, 0, -5.2453663e-07, 0, 1, 6.048354, 0.47, -3.4789157)
+size = Vector3(1, 0.071777344, 9.484213)
+material = SubResource("StandardMaterial3D_6f8o3")
