@@ -49,9 +49,14 @@ var perdigones_base: int = 1
 var dispersion_base: float = 0.0
 var bonus_critico_base: float = 0.0
 var radio_explosion_base: float = 0.0
+var mult_danio_area_base: float = 0.70
 var ralentizacion_base: float = 0.0
 var bonus_cadena_base: int = 0
 var bonus_veneno_evo: int = 0
+var danio_por_ronda_evo: float = 0.0
+var empuje_cada_n_balas: int = 0
+var fuerza_empuje_bala: float = 0.0
+var contador_balas_disparadas: int = 0
 
 var es_soporte_aura: bool = false
 var aura_buff_base: float = 0.0
@@ -94,7 +99,6 @@ func _ready() -> void:
 	timer_disparo.timeout.connect(_on_disparar_timeout)
 
 func construir_feedback_visual() -> void:
-	# 1. Destello de boca de cañón
 	malla_destello = MeshInstance3D.new()
 	var esfera := SphereMesh.new()
 	esfera.radius = 0.14
@@ -115,7 +119,6 @@ func construir_feedback_visual() -> void:
 	luz_destello.visible = false
 	punto_disparo.add_child(luz_destello)
 	
-	# 2. Aro de alcance (visible al apuntar a la torreta o siempre tenue en Faro)
 	aro_alcance_visual = CSGTorus3D.new()
 	aro_alcance_visual.sides = 48
 	aro_alcance_visual.ring_sides = 6
@@ -200,7 +203,7 @@ func obtener_max_nivel_permitido_rama(rama_id: String) -> int:
 	var niv_actual: int = obtener_nivel_rama(rama_id)
 	if niv_actual >= GameManager.MAX_NIVEL_RAMA_PRINCIPAL:
 		return GameManager.MAX_NIVEL_RAMA_PRINCIPAL
-	if tiene_rama_en_t4():
+	if tiene_rama_en_t4() and niv_actual < GameManager.MAX_NIVEL_RAMA_PRINCIPAL:
 		return GameManager.MAX_NIVEL_RAMA_SECUNDARIA
 	return GameManager.MAX_NIVEL_RAMA_PRINCIPAL
 
@@ -254,6 +257,8 @@ func mejorar_rama(rama_id: String) -> bool:
 	var max_niv: int = obtener_max_nivel_permitido_rama(rama_id)
 	if niv >= max_niv:
 		return false
+	if (niv + 1) >= GameManager.MAX_NIVEL_RAMA_PRINCIPAL and not GameManager.puede_subir_rama_a_t4(tipo_torreta, rama_id):
+		return false
 	var coste: int = obtener_coste_mejora_rama(rama_id)
 	if not GameManager.gastar_oro(coste):
 		return false
@@ -283,6 +288,8 @@ func elegir_especializacion(tipo_esp: String) -> bool:
 func evolucionar(evo: Dictionary) -> bool:
 	if evolucion_id != "":
 		return false
+	if not GameManager.puede_evolucionar_torreta():
+		return false
 	var rama_req: String = String(evo.get("rama_req", "rama_1"))
 	var torreta_req: String = String(evo.get("torreta_req", ""))
 	if obtener_nivel_rama(rama_req) < GameManager.MAX_NIVEL_RAMA_PRINCIPAL:
@@ -300,15 +307,21 @@ func evolucionar(evo: Dictionary) -> bool:
 	mult_evo_danio = float(evo.get("mult_danio", 1.0))
 	mult_evo_cadencia = float(evo.get("mult_cadencia", 1.0))
 	mult_evo_alcance = float(evo.get("mult_alcance", 1.0))
-	bonus_evo_piercing = int(evo.get("bonus_piercing", 0))
-	bonus_evo_cadena = int(evo.get("bonus_cadena", 0))
-	bonus_veneno_evo = int(evo.get("bonus_veneno", 0))
+	bonus_evo_piercing = int(evo.get("piercing", evo.get("bonus_piercing", 0)))
+	bonus_evo_cadena = int(evo.get("cadena", evo.get("bonus_cadena", 0)))
+	bonus_veneno_evo = int(evo.get("veneno", evo.get("bonus_veneno", 0)))
 	cantidad_canones = int(evo.get("canones", 1))
+	danio_por_ronda_evo = float(evo.get("danio_por_ronda", 0.0))
+	empuje_cada_n_balas = int(evo.get("empuje_cada_n", 0))
+	fuerza_empuje_bala = float(evo.get("fuerza_empuje", 0.0))
 	
-	if evo.has("bonus_critico"):
-		bonus_critico_base = max(bonus_critico_base, float(evo["bonus_critico"]))
+	var crit_evo: float = float(evo.get("critico", evo.get("bonus_critico", 0.0)))
+	if crit_evo > 0.0:
+		bonus_critico_base = max(bonus_critico_base, crit_evo)
 	if evo.has("radio_explosion"):
 		radio_explosion_base = max(radio_explosion_base, float(evo["radio_explosion"]))
+	if evo.has("mult_danio_area"):
+		mult_danio_area_base = max(mult_danio_area_base, float(evo["mult_danio_area"]))
 	if evo.has("ralentizacion"):
 		ralentizacion_base = max(ralentizacion_base, float(evo["ralentizacion"]))
 	if evo.has("aura_buff"):
@@ -332,7 +345,7 @@ func aplicar_visual_evolucion() -> void:
 	if luz_destello:
 		luz_destello.light_color = color_bala
 	var canon_orig: Node3D = cabeza.get_node_or_null("Canon") as Node3D
-	if canon_orig and cantidad_canones >= 2:
+	if canon_orig and cantidad_canones >= 2 and cabeza.get_node_or_null("CanonExtra") == null:
 		canon_orig.position.x = -0.18
 		var canon_extra: Node3D = canon_orig.duplicate() as Node3D
 		canon_extra.name = "CanonExtra"
@@ -340,18 +353,20 @@ func aplicar_visual_evolucion() -> void:
 		cabeza.add_child(canon_extra)
 
 func obtener_bonus_ramas() -> Dictionary:
-	var ramas_cfg: Dictionary = GameManager.obtener_ramas_torreta(tipo_torreta)
+	var efectos_tipo: Dictionary = GameManager.EFECTOS_RAMAS_TORRETA.get(tipo_torreta, {})
 	var sum_danio: float = 0.0
 	var sum_cadencia: float = 0.0
 	var sum_alcance: float = 0.0
 	
 	for r_id: String in ["rama_1", "rama_2", "rama_3"]:
-		var niv: float = float(obtener_nivel_rama(r_id))
-		var cfg: Dictionary = ramas_cfg.get(r_id, {})
-		sum_danio += float(cfg.get("mult_danio", 0.0)) * niv
-		sum_cadencia += float(cfg.get("mult_cadencia", 0.0)) * niv
-		sum_alcance += float(cfg.get("mult_alcance", 0.0)) * niv
-		
+		var niv: int = obtener_nivel_rama(r_id)
+		var efectos_rama: Dictionary = efectos_tipo.get(r_id, {})
+		for n_idx in range(1, niv + 1):
+			var fx: Dictionary = efectos_rama.get("t" + str(n_idx), {})
+			sum_danio += float(fx.get("mult_danio", 0.0))
+			sum_cadencia += float(fx.get("mult_cadencia", 0.0))
+			sum_alcance += float(fx.get("mult_alcance", 0.0))
+			
 	return {"danio": sum_danio, "cadencia": sum_cadencia, "alcance": sum_alcance}
 
 func obtener_danio_actual() -> int:
@@ -360,8 +375,9 @@ func obtener_danio_actual() -> int:
 	var mult_carta: float = float(GameManager.mult_danio_por_tipo.get(tipo_torreta, 1.0))
 	var bonus: Dictionary = obtener_bonus_ramas()
 	var mult_ind: float = 1.0 + float(bonus["danio"])
+	var mult_ronda: float = 1.0 + (danio_por_ronda_evo * float(obtener_oleadas_colocada()))
 	var mult_aura: float = 1.0 + bonus_aura_cacheado
-	return max(1, roundi(float(danio_bala) * mult_carta * mult_ind * mult_evo_danio * mult_aura))
+	return max(1, roundi(float(danio_bala) * mult_carta * mult_ind * mult_evo_danio * mult_ronda * mult_aura))
 
 func obtener_intervalo_actual() -> float:
 	var mult_carta: float = float(GameManager.mult_cadencia_por_tipo.get(tipo_torreta, 1.0))
@@ -542,6 +558,9 @@ func _on_disparar_timeout() -> void:
 		
 	for off_x: float in offsets_x:
 		for _p in range(perdigones_base):
+			contador_balas_disparadas += 1
+			var aplicar_empuje_ahora: bool = (empuje_cada_n_balas > 0 and fuerza_empuje_bala > 0.0 and (contador_balas_disparadas % empuje_cada_n_balas == 0))
+			
 			var bala: Area3D = escena_bala.instantiate() as Area3D
 			bala.danio = danio_calc
 			bala.tipo_origen = tipo_torreta
@@ -553,7 +572,9 @@ func _on_disparar_timeout() -> void:
 			bala.bonus_cadena = (2 if especializacion == "cadena" else 0) + bonus_cadena_base + bonus_evo_cadena
 			bala.bonus_critico = bonus_critico_base
 			bala.radio_explosion = radio_explosion_base
+			bala.mult_danio_area = mult_danio_area_base
 			bala.factor_ralentizacion = ralentizacion_base
+			bala.empuje_distancia = fuerza_empuje_bala if aplicar_empuje_ahora else 0.0
 			
 			get_tree().current_scene.add_child(bala)
 			bala.global_position = punto_disparo.global_position

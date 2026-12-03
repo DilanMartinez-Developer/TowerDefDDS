@@ -706,7 +706,8 @@ func actualizar_ui_mejora_torreta() -> void:
 	var lbl_historial := Label.new()
 	lbl_historial.text = (
 		"Daño infligido por esta torreta: " + str(torreta_inspeccionada.danio_infligido_individual) +
-		"   |   Oleadas activa: " + str(torreta_inspeccionada.obtener_oleadas_colocada())
+		"   |   Oleadas activa: " + str(torreta_inspeccionada.obtener_oleadas_colocada()) +
+		"   |   Evos: " + str(GameManager.contar_torretas_evolucionadas_totales()) + "/" + str(GameManager.obtener_max_evoluciones_permitidas())
 	)
 	lbl_historial.add_theme_color_override("font_color", Color(0.55, 1.0, 0.65))
 	vbox.add_child(lbl_historial)
@@ -714,11 +715,10 @@ func actualizar_ui_mejora_torreta() -> void:
 	vbox.add_child(HSeparator.new())
 	
 	# --- 3 RAMAS ESTILO BTD6 (1 HASTA T4+T5, LAS OTRAS 2 MÁXIMO T3) ---
-	var ramas_cfg: Dictionary = GameManager.obtener_ramas_torreta(tipo)
 	for r_id: String in ["rama_1", "rama_2", "rama_3"]:
-		var cfg: Dictionary = ramas_cfg.get(r_id, {})
 		var niv: int = torreta_inspeccionada.obtener_nivel_rama(r_id)
 		var max_niv: int = torreta_inspeccionada.obtener_max_nivel_permitido_rama(r_id)
+		var info_sig: Dictionary = GameManager.obtener_info_nivel_rama(tipo, r_id, min(niv + 1, 5))
 		
 		var fila := HBoxContainer.new()
 		fila.add_theme_constant_override("separation", 10)
@@ -734,21 +734,21 @@ func actualizar_ui_mejora_torreta() -> void:
 			if String(evo_activa.get("id", "")) == torreta_inspeccionada.evolucion_id:
 				etiqueta_niv = "T5 (EVOLUCIONADA)"
 				
+		var titulo_rama_txt: String = r_id.capitalize().replace("_", " ") + " — " + String(info_sig.get("nombre", "")) + " [" + etiqueta_niv + "]"
 		var lbl_r := Label.new()
-		lbl_r.text = String(cfg.get("nombre", r_id)) + " [" + etiqueta_niv + "]"
+		lbl_r.text = titulo_rama_txt
 		lbl_r.add_theme_font_size_override("font_size", 16)
 		vb_info.add_child(lbl_r)
 		
 		var lbl_d := Label.new()
-		lbl_d.text = String(cfg.get("desc", ""))
+		lbl_d.text = String(info_sig.get("desc", ""))
 		lbl_d.add_theme_font_size_override("font_size", 13)
 		lbl_d.add_theme_color_override("font_color", Color(0.75, 0.78, 0.85))
 		vb_info.add_child(lbl_d)
 		
 		var btn_r := Button.new()
-		btn_r.custom_minimum_size = Vector2(275, 48)
+		btn_r.custom_minimum_size = Vector2(285, 50)
 		
-		# Si la rama llegó a T4, su botón se transforma en la Evolución T5 correspondiente
 		if niv >= GameManager.MAX_NIVEL_RAMA_PRINCIPAL:
 			var evo: Dictionary = GameManager.obtener_evolucion_de_rama(tipo, r_id)
 			if evo.is_empty():
@@ -757,11 +757,18 @@ func actualizar_ui_mejora_torreta() -> void:
 			elif torreta_inspeccionada.evolucion_id == String(evo["id"]):
 				btn_r.text = "★ " + String(evo["nombre"])
 				btn_r.disabled = true
+			elif torreta_inspeccionada.evolucion_id != "":
+				btn_r.text = "YA EVOLUCIONADA"
+				btn_r.disabled = true
 			else:
 				var torreta_req: String = String(evo.get("torreta_req", ""))
 				var cumple_condicion_oculta: bool = (torreta_req == "" or torreta_req in GameManager.torretas_desbloqueadas)
+				var cupo_evo_ok: bool = GameManager.puede_evolucionar_torreta()
 				if not cumple_condicion_oculta:
 					btn_r.text = "T5: ???\n(Condición oculta no cumplida)"
+					btn_r.disabled = true
+				elif not cupo_evo_ok:
+					btn_r.text = "CUPO EVO LLENO (" + str(GameManager.contar_torretas_evolucionadas_totales()) + "/" + str(GameManager.obtener_max_evoluciones_permitidas()) + ")\n(Sube más torretas a T4)"
 					btn_r.disabled = true
 				else:
 					var coste_evo: int = max(1, roundi(float(evo["coste"]) * GameManager.obtener_multiplicador_tienda()))
@@ -772,7 +779,10 @@ func actualizar_ui_mejora_torreta() -> void:
 							actualizar_ui_mejora_torreta()
 					)
 		elif niv >= max_niv:
-			btn_r.text = "BLOQUEADA EN T3\n(Ya tienes otra rama en T4)"
+			btn_r.text = "BLOQUEADA EN T" + str(max_niv) + "\n(Ya tienes otra rama en T4)"
+			btn_r.disabled = true
+		elif (niv + 1) >= GameManager.MAX_NIVEL_RAMA_PRINCIPAL and not GameManager.puede_subir_rama_a_t4(tipo, r_id):
+			btn_r.text = "T4 LIMITADO POR TIPO\n(Máx " + str(GameManager.obtener_max_misma_rama_t4(tipo)) + " de este tipo en esta rama)"
 			btn_r.disabled = true
 		else:
 			var coste: int = torreta_inspeccionada.obtener_coste_mejora_rama(r_id)

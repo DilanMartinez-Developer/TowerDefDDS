@@ -634,52 +634,55 @@ const RAMAS_POR_TORRETA := {
 			"evolucion": {"Torre de Vigía": "Aura 4.5m: +20% a todas las stats y +1 perforación a torres y jugador cercanos"}
 		}
 	},
+	# Ametralladora: rol de saturación rápida a media distancia y presión continua
 	"rapida": {
 		"rama_1": {
-			"t1": {"Calibre Caliente": "+25% daño"},
-			"t2": {"Barril Estriado": "+20% alcance"},
-			"t3": {"Balas Incendiarias": "+12 veneno/s"},
-			"t4": {"Ráfaga Perforante": "+2 perforación y +25% daño"},
-			"evolucion": {"Vulcan Devastador": "+65% daño, +2 perforación y empuje ligero continuo"}
+			"t1": {"Calibre Caliente": "+22% daño"},
+			"t2": {"Núcleo Perforante": "Perforación +1"},
+			"t3": {"Carga Incendiaria": "+10 veneno/s y +20% daño"},
+			"t4": {"Ráfaga DemOLEDORA": "+2 perforación y +30% daño"},
+			"evolucion": {"Vulcan Rompeblindajes": "+65% daño, +2 perforación y empuje ligero cada 2 balas"}
 		},
 		"rama_2": {
 			"t1": {"Motor Rotativo": "+25% cadencia"},
 			"t2": {"Refrigeración Líquida": "+25% cadencia"},
-			"t3": {"Sobrecarga de Tambor": "+35% cadencia"},
+			"t3": {"Tambor de Alta Capacidad": "+35% cadencia"},
 			"t4": {"Doble Rotor": "Cañones +1 en paralelo"},
 			"evolucion": {"Tormenta de Plomo": "+65% cadencia y +20% prob. crítico"}
 		},
 		"rama_3": {
-			"t1": {"Punta de Impacto": "+15% prob. crítico"},
-			"t2": {"Munición Criogénica": "Ralentiza enemigos 20%"},
-			"t3": {"Red de Contención": "+1 cadena y ralentiza 25%"},
-			"t4": {"Supresión Táctica": "+25% alcance y +1 perforación"},
-			"evolucion": {"Nido de Supresión": "Aura 4m: +20% cadencia a aliadas y ralentiza 35% al impactar"}
+			"t1": {"Sensor Táctico": "+20% alcance"},
+			"t2": {"Punta Criogénica": "Ralentiza 20% al impactar"},
+			"t3": {"Arco Estático": "Cadena +1 salto y ralentiza 25%"},
+			"t4": {"Supresión de Zona": "+25% alcance y +1 perforación"},
+			"evolucion": {"Nido de Supresión": "Aura 4m: +20% cadencia a aliadas y ralentiza 35%"}
 		}
 	},
+	# Cañón Pesado: rol antiblindaje y explosiones de alto impacto
 	"pesada": {
 		"rama_1": {
-			"t1": {"Pólvora Alto Octanaje": "+30% daño"},
+			"t1": {"Pólvora de Combate": "+30% daño"},
 			"t2": {"Ojiva Antiblindaje": "Perforación +1"},
 			"t3": {"Impacto Sísmico": "Explosión AoE de 2.8m"},
 			"t4": {"Carga Termobárica": "+45% daño y explosión 3.5m"},
-			"evolucion": {"Obús Termonuclear": "+100% daño y explosión masiva de 4.6m"}
+			"evolucion": {"Obús Termonuclear": "+100% daño y explosión de 4.6m"}
 		},
 		"rama_2": {
-			"t1": {"Mecanismo Hidráulico": "+22% cadencia"},
-			"t2": {"Estabilizador": "+20% alcance"},
-			"t3": {"Recarga Rápida": "+28% cadencia"},
+			"t1": {"Hidráulica Rápida": "+22% cadencia"},
+			"t2": {"Freno de Boca": "+20% cadencia"},
+			"t3": {"Cargador Automático": "+28% cadencia"},
 			"t4": {"Doble Cañón Pesado": "Cañones +1 en paralelo"},
-			"evolucion": {"Autocañón Titán": "2 cañones pesados, +35% cadencia y empuje fuerte"}
+			"evolucion": {"Autocañón Titán": "2 cañones pesados, +35% cadencia y empuje fuerte cada disparo"}
 		},
 		"rama_3": {
 			"t1": {"Telemetría": "+25% alcance"},
 			"t2": {"Mirilla Crítica": "+20% prob. crítico"},
 			"t3": {"Proyectil de Riel": "+2 perforación y +25% alcance"},
-			"t4": {"Artillería Pesada": "+35% daño y +20% alcance"},
+			"t4": {"Artillería de Largo Alcance": "+35% daño y +20% alcance"},
 			"evolucion": {"Coloso de Asedio": "+50% alcance, +3 perforación y +30% crítico"}
 		}
 	},
+	# Francotirador: rol de largo alcance, objetivos prioritarios y críticos altos
 	"francotirador": {
 		"rama_1": {
 			"t1": {"Calibre .50": "+35% daño"},
@@ -691,25 +694,26 @@ const RAMAS_POR_TORRETA := {
 		"rama_2": {
 			"t1": {"Cerrojo Ligero": "+25% cadencia"},
 			"t2": {"Supresor Táctico": "+25% cadencia"},
-			"t3": {"Cargador Ampliado": "+30% cadencia"},
+			"t3": {"Cargador de Precisión": "+30% cadencia"},
 			"t4": {"Doble Mira": "+20% daño y +25% cadencia"},
-			"evolucion": {"Tirador Semiautomático": "+85% cadencia y +25% prob. crítico"}
+			"evolucion": {"Tirador Semiautomático": "+85% cadencia y +25% crítico"}
 		},
 		"rama_3": {
 			"t1": {"Óptica Satelital": "+25% alcance"},
-			"t2": {"Munición Tóxica": "+18 veneno/s"},
-			"t3": {"Baliza de Marcado": "Aura 5m: +15% crítico y alcance a aliadas"},
+			"t2": {"Punta Tóxica": "+18 veneno/s"},
+			"t3": {"Baliza de Marcado": "Aura 5m: +15% daño/cadencia a aliadas"},
 			"t4": {"Disparo Disruptor": "Ralentiza 40% y +25% alcance"},
-			"evolucion": {"Designador Orbital": "+45% alcance, explosión 3.4m y aura +25% daño"}
+			"evolucion": {"Designador Orbital": "+45% alcance, explosión 3.4m y aura +25%"}
 		}
 	},
+	# Torreta Plasma: rol de control de grupos por cadena eléctrica y energía
 	"plasma": {
 		"rama_1": {
 			"t1": {"Condensador de Arco": "Cadena eléctrica +1 salto"},
 			"t2": {"Alto Voltaje": "+25% daño"},
 			"t3": {"Tormenta Eléctrica": "Cadena eléctrica +2 saltos"},
 			"t4": {"Sobrecarga de Plasma": "+40% daño y +2 saltos"},
-			"evolucion": {"Bobina Tesla Suprema": "+80% daño y +4 saltos de cadena eléctrica"}
+			"evolucion": {"Bobina Tesla Suprema": "+80% daño y +4 saltos de cadena"}
 		},
 		"rama_2": {
 			"t1": {"Inyector Rápido": "+22% cadencia"},
@@ -719,36 +723,38 @@ const RAMAS_POR_TORRETA := {
 			"evolucion": {"Reactor Dual de Plasma": "2 cañones, +35% cadencia y +2 saltos cadena"}
 		},
 		"rama_3": {
-			"t1": {"Campo Magnético": "Ralentiza enemigos 25%"},
+			"t1": {"Campo Magnético": "Ralentiza 25%"},
 			"t2": {"Ionización Tóxica": "+14 veneno/s"},
 			"t3": {"Anomalía Gravitatoria": "Explosión 2.5m y ralentiza 35%"},
 			"t4": {"Horizonte de Sucesos": "+25% alcance y +1 perforación"},
-			"evolucion": {"Singularidad Helada": "+40% alcance, congela 55% y explosión 3.2m"}
+			"evolucion": {"Singularidad Helada": "+40% alcance, ralentiza 55% y explosión 3.2m"}
 		}
 	},
+	# Mortero Explosivo: rol de artillería de área (AoE) y desgaste grupal
 	"mortero": {
 		"rama_1": {
 			"t1": {"Carga Explosiva": "+28% daño"},
-			"t2": {"Radio Ampliado": "Explosión +0.8m"},
+			"t2": {"Radio Ampliado": "Explosión 4.4m"},
 			"t3": {"Fragmentación": "+35% daño y +15% crítico"},
-			"t4": {"Ojiva Megatón": "+45% daño y explosión +1.0m"},
-			"evolucion": {"Bombardeo Apocalíptico": "+85% daño y explosión masiva de 5.4m"}
+			"t4": {"Ojiva Megatón": "+45% daño y explosión 4.8m"},
+			"evolucion": {"Bombardeo Apocalíptico": "+85% daño y explosión de 5.4m"}
 		},
 		"rama_2": {
 			"t1": {"Carga Rápida": "+22% cadencia"},
 			"t2": {"Propulsores": "+20% alcance"},
 			"t3": {"Salva Acelerada": "+30% cadencia"},
 			"t4": {"Lanzador Doble": "Cañones +1 en paralelo"},
-			"evolucion": {"Batería de Cohetes": "Doble lanzador, +55% cadencia y empuje ligero"}
+			"evolucion": {"Batería de Cohetes": "2 lanzadores, +55% cadencia y empuje ligero"}
 		},
 		"rama_3": {
 			"t1": {"Gas Corrosivo": "+16 veneno/s en área"},
 			"t2": {"Nube Densa": "+25% alcance"},
 			"t3": {"Napalm Criogénico": "Ralentiza 35% en área"},
-			"t4": {"Zona Contaminada": "+25 veneno/s y explosión +0.8m"},
-			"evolucion": {"Tormenta Tóxica Glacial": "+40% alcance, +35 veneno/s y ralentiza 50% en área"}
+			"t4": {"Zona Contaminada": "+25 veneno/s y explosión 4.4m"},
+			"evolucion": {"Tormenta Tóxica Glacial": "+40% alcance, +35 veneno/s y ralentiza 50%"}
 		}
 	},
+	# Cañón Metralla (Escopeta): rol de defensa cercana explosiva y empuje
 	"escopeta_torreta": {
 		"rama_1": {
 			"t1": {"Cartuchos Magnum": "+30% daño de cerca"},
@@ -762,7 +768,7 @@ const RAMAS_POR_TORRETA := {
 			"t2": {"Cañón Recortado": "+25% cadencia"},
 			"t3": {"Tambor Rotativo": "+35% cadencia"},
 			"t4": {"Doble Cañón Recortado": "Cañones +1 en paralelo"},
-			"evolucion": {"Escopeta Rotativa": "2 cañones y +75% cadencia devastadora de cerca"}
+			"evolucion": {"Escopeta Rotativa": "2 cañones y +75% cadencia de cerca"}
 		},
 		"rama_3": {
 			"t1": {"Cañón Largo": "+30% alcance"},
@@ -772,10 +778,11 @@ const RAMAS_POR_TORRETA := {
 			"evolucion": {"Dispersor de Arco": "+50% alcance, +3 saltos eléctricos y ralentiza 40%"}
 		}
 	},
+	# Torre Criogénica: rol de ralentización y control de ritmo de la horda
 	"criogenica": {
 		"rama_1": {
 			"t1": {"Hielo Afilado": "+45% daño"},
-			"t2": {"Punto de Congelación": "+25% prob. crítico"},
+			"t2": {"Punto de Congelación": "+25% crítico"},
 			"t3": {"Cristales Perforantes": "+2 perforación y +50% daño"},
 			"t4": {"Fractura Térmica": "+80% daño y +30% crítico"},
 			"evolucion": {"Lanzas de Cero Absoluto": "+180% daño, +40% crítico y ralentiza 55%"}
@@ -795,50 +802,52 @@ const RAMAS_POR_TORRETA := {
 			"evolucion": {"Cero Absoluto AoE": "+45% alcance, explosión 4.2m y ralentiza 70%"}
 		}
 	},
+	# Faro Táctico: rol de soporte, potenciación de torretas y logística
 	"faro": {
 		"rama_1": {
-			"t1": {"Amplificador Potencia": "+8% potencia de aura"},
-			"t2": {"Enlace Balístico": "+1 perforación en aura"},
-			"t3": {"Sobrecarga Armamento": "+12% potencia de aura"},
-			"t4": {"Núcleo de Combate": "+15% aura y +15% crítico a aliadas"},
-			"evolucion": {"Núcleo de Sobrecarga": "Aura +50% daño/cadencia, +1 perforación y +20% crítico a torres y jugador"}
+			"t1": {"Amplificador de Potencia": "+8% aura a aliadas"},
+			"t2": {"Enlace Balístico": "+8% aura adicional"},
+			"t3": {"Sobrecarga de Armamento": "+12% aura adicional"},
+			"t4": {"Núcleo de Combate": "+15% aura adicional"},
+			"evolucion": {"Núcleo de Sobrecarga": "+50% aura a aliadas y +20% velocidad al jugador cercano"}
 		},
 		"rama_2": {
 			"t1": {"Suministros": "+3 Oro cada 6s en combate"},
 			"t2": {"Reciclaje Táctico": "+4 Oro cada 6s"},
 			"t3": {"Red Mercantil": "+5 Oro cada 6s y +6% aura"},
 			"t4": {"Centro Financiero": "+7 Oro cada 6s"},
-			"evolucion": {"Banco Central Táctico": "Genera +12 Oro cada 6s y potencia +35% a aliadas"}
+			"evolucion": {"Banco Central Táctico": "+12 Oro cada 6s y +35% aura"}
 		},
 		"rama_3": {
 			"t1": {"Antena Extendida": "+25% radio de aura"},
-			"t2": {"Sensor Largo Alcance": "+25% radio de aura"},
+			"t2": {"Sensor de Largo Alcance": "+25% radio de aura"},
 			"t3": {"Baliza de Velocidad": "+25% velocidad al jugador en aura"},
-			"t4": {"Cobertura Global": "+35% radio de aura y +10% buff"},
-			"evolucion": {"Red Satelital": "+70% radio de aura y +40% estadísticas a torres y jugador"}
+			"t4": {"Cobertura Global": "+35% radio de aura y +10% aura"},
+			"evolucion": {"Red Satelital": "+70% radio de aura, +40% aura y +30% vel. jugador"}
 		}
 	},
+	# Extractor Áureo: rol híbrido de generación económica y defensa
 	"extractor": {
 		"rama_1": {
 			"t1": {"Taladro Profundo": "+3 Oro cada 6s"},
 			"t2": {"Lingotes Reforzados": "+35% daño"},
 			"t3": {"Fundición Áurea": "+5 Oro cada 6s"},
-			"t4": {"Cañón de Oro Fundido": "+60% daño y +6 Oro cada 6s"},
-			"evolucion": {"Refinería Suprema": "Genera +16 Oro cada 6s y +140% daño"}
+			"t4": {"Cañón de Oro Fundido": "+60% daño y +6 Oro/ciclo"},
+			"evolucion": {"Refinería Suprema": "+16 Oro cada 6s y +140% daño"}
 		},
 		"rama_2": {
 			"t1": {"Compresor": "+25% cadencia y -0.8s ciclo oro"},
 			"t2": {"Flujo Continuo": "-0.8s ciclo oro"},
 			"t3": {"Generador Dual": "+35% cadencia"},
 			"t4": {"Doble Extractor": "Cañones +1 y +3 Oro/ciclo"},
-			"evolucion": {"Reactor Financiero": "2 cañones y genera +12 Oro cada 4s"}
+			"evolucion": {"Reactor Financiero": "2 cañones y +12 Oro cada 4s"}
 		},
 		"rama_3": {
-			"t1": {"Munición Mercenaria": "+15% prob. crítico"},
+			"t1": {"Munición Mercenaria": "+15% crítico"},
 			"t2": {"Toxina Áurea": "+14 veneno/s"},
-			"t3": {"Dividendo Aliado": "Aura 6m: +12% daño/cadencia a aliadas"},
+			"t3": {"Dividendo Aliado": "+25% alcance y +12% aura"},
 			"t4": {"Red de Peaje": "+25% alcance y +5 Oro/ciclo"},
-			"evolucion": {"Banco de Guerra": "Genera +10 Oro/5s y aura +25% a todas las aliadas"}
+			"evolucion": {"Banco de Guerra": "+10 Oro cada 5s y +25% aura a aliadas"}
 		}
 	}
 }
@@ -870,21 +879,21 @@ const EFECTOS_RAMAS_TORRETA := {
 	},
 	"rapida": {
 		"rama_1": {
-			"t1": {"mult_danio": 0.25},
-			"t2": {"mult_alcance": 0.20},
-			"t3": {"veneno": 12},
-			"t4": {"piercing": 2, "mult_danio": 0.25},
-			"evolucion": {"coste": 90, "torreta_req": "escopeta_torreta", "mult_danio": 0.65, "piercing": 2, "empuje_cada_n": 2, "fuerza_empuje": 0.75, "color_bala": Color(1.0, 0.5, 0.2)}
+			"t1": {"mult_danio": 0.22},
+			"t2": {"piercing": 1},
+			"t3": {"veneno": 10, "mult_danio": 0.20},
+			"t4": {"piercing": 2, "mult_danio": 0.30},
+			"evolucion": {"coste": 90, "torreta_req": "escopeta_torreta", "mult_danio": 1.65, "piercing": 2, "empuje_cada_n": 2, "fuerza_empuje": 0.75, "color_bala": Color(1.0, 0.5, 0.2)}
 		},
 		"rama_2": {
 			"t1": {"mult_cadencia": 0.25},
 			"t2": {"mult_cadencia": 0.25},
 			"t3": {"mult_cadencia": 0.35},
 			"t4": {"canones": 2},
-			"evolucion": {"coste": 95, "torreta_req": "plasma", "mult_cadencia": 0.65, "critico": 0.20, "color_bala": Color(0.2, 0.95, 1.0)}
+			"evolucion": {"coste": 95, "torreta_req": "plasma", "mult_cadencia": 1.65, "critico": 0.20, "color_bala": Color(0.2, 0.95, 1.0)}
 		},
 		"rama_3": {
-			"t1": {"critico": 0.15},
+			"t1": {"mult_alcance": 0.20},
 			"t2": {"ralentizacion": 0.20},
 			"t3": {"cadena": 1, "ralentizacion": 0.25},
 			"t4": {"mult_alcance": 0.25, "piercing": 1},
@@ -897,21 +906,21 @@ const EFECTOS_RAMAS_TORRETA := {
 			"t2": {"piercing": 1},
 			"t3": {"radio_explosion": 2.8, "mult_danio_area": 0.55},
 			"t4": {"mult_danio": 0.45, "radio_explosion": 3.5, "mult_danio_area": 0.65},
-			"evolucion": {"coste": 120, "torreta_req": "mortero", "mult_danio": 1.0, "radio_explosion": 4.6, "mult_danio_area": 0.80, "color_bala": Color(1.0, 0.3, 0.1)}
+			"evolucion": {"coste": 120, "torreta_req": "mortero", "mult_danio": 2.0, "radio_explosion": 4.6, "mult_danio_area": 0.80, "color_bala": Color(1.0, 0.3, 0.1)}
 		},
 		"rama_2": {
 			"t1": {"mult_cadencia": 0.22},
-			"t2": {"mult_alcance": 0.20},
+			"t2": {"mult_cadencia": 0.20},
 			"t3": {"mult_cadencia": 0.28},
 			"t4": {"canones": 2},
-			"evolucion": {"coste": 115, "torreta_req": "rapida", "mult_cadencia": 0.35, "empuje_cada_n": 1, "fuerza_empuje": 1.6, "color_bala": Color(1.0, 0.6, 0.2)}
+			"evolucion": {"coste": 115, "torreta_req": "rapida", "mult_cadencia": 1.35, "empuje_cada_n": 1, "fuerza_empuje": 1.6, "color_bala": Color(1.0, 0.6, 0.2)}
 		},
 		"rama_3": {
 			"t1": {"mult_alcance": 0.25},
 			"t2": {"critico": 0.20},
 			"t3": {"piercing": 2, "mult_alcance": 0.25},
 			"t4": {"mult_danio": 0.35, "mult_alcance": 0.20},
-			"evolucion": {"coste": 110, "torreta_req": "francotirador", "mult_alcance": 0.50, "piercing": 3, "critico": 0.30, "color_bala": Color(1.0, 0.8, 0.3)}
+			"evolucion": {"coste": 110, "torreta_req": "francotirador", "mult_alcance": 1.50, "piercing": 3, "critico": 0.30, "color_bala": Color(1.0, 0.8, 0.3)}
 		}
 	},
 	"francotirador": {
@@ -920,21 +929,21 @@ const EFECTOS_RAMAS_TORRETA := {
 			"t2": {"piercing": 2},
 			"t3": {"critico": 0.25},
 			"t4": {"mult_danio": 0.50, "piercing": 2},
-			"evolucion": {"coste": 125, "torreta_req": "plasma", "mult_danio": 1.10, "piercing": 4, "critico": 0.35, "color_bala": Color(0.3, 0.85, 1.0)}
+			"evolucion": {"coste": 125, "torreta_req": "plasma", "mult_danio": 2.10, "piercing": 4, "critico": 0.35, "color_bala": Color(0.3, 0.85, 1.0)}
 		},
 		"rama_2": {
 			"t1": {"mult_cadencia": 0.25},
 			"t2": {"mult_cadencia": 0.25},
 			"t3": {"mult_cadencia": 0.30},
 			"t4": {"mult_danio": 0.20, "mult_cadencia": 0.25},
-			"evolucion": {"coste": 105, "torreta_req": "basica", "mult_cadencia": 0.85, "critico": 0.25, "color_bala": Color(0.9, 1.0, 0.5)}
+			"evolucion": {"coste": 105, "torreta_req": "basica", "mult_cadencia": 1.85, "critico": 0.25, "color_bala": Color(0.9, 1.0, 0.5)}
 		},
 		"rama_3": {
 			"t1": {"mult_alcance": 0.25},
 			"t2": {"veneno": 18},
 			"t3": {"radio_aura": 5.0, "aura_buff": 0.15},
 			"t4": {"ralentizacion": 0.40, "mult_alcance": 0.25},
-			"evolucion": {"coste": 120, "torreta_req": "faro", "mult_alcance": 0.45, "radio_explosion": 3.4, "mult_danio_area": 0.70, "radio_aura": 6.0, "aura_buff": 0.25, "color_bala": Color(1.0, 0.85, 0.2)}
+			"evolucion": {"coste": 120, "torreta_req": "faro", "mult_alcance": 1.45, "radio_explosion": 3.4, "mult_danio_area": 0.70, "radio_aura": 6.0, "aura_buff": 0.25, "color_bala": Color(1.0, 0.85, 0.2)}
 		}
 	},
 	"plasma": {
@@ -943,21 +952,21 @@ const EFECTOS_RAMAS_TORRETA := {
 			"t2": {"mult_danio": 0.25},
 			"t3": {"cadena": 2},
 			"t4": {"mult_danio": 0.40, "cadena": 2},
-			"evolucion": {"coste": 130, "torreta_req": "pesada", "mult_danio": 0.80, "cadena": 4, "color_bala": Color(0.65, 0.4, 1.0)}
+			"evolucion": {"coste": 130, "torreta_req": "pesada", "mult_danio": 1.80, "cadena": 4, "color_bala": Color(0.65, 0.4, 1.0)}
 		},
 		"rama_2": {
 			"t1": {"mult_cadencia": 0.22},
 			"t2": {"mult_alcance": 0.20},
 			"t3": {"mult_cadencia": 0.30},
 			"t4": {"canones": 2},
-			"evolucion": {"coste": 130, "torreta_req": "rapida", "mult_cadencia": 0.35, "cadena": 2, "color_bala": Color(0.4, 1.0, 0.9)}
+			"evolucion": {"coste": 130, "torreta_req": "rapida", "mult_cadencia": 1.35, "cadena": 2, "color_bala": Color(0.4, 1.0, 0.9)}
 		},
 		"rama_3": {
 			"t1": {"ralentizacion": 0.25},
 			"t2": {"veneno": 14},
 			"t3": {"radio_explosion": 2.5, "ralentizacion": 0.35},
 			"t4": {"mult_alcance": 0.25, "piercing": 1},
-			"evolucion": {"coste": 125, "torreta_req": "criogenica", "mult_alcance": 0.40, "ralentizacion": 0.55, "radio_explosion": 3.2, "color_bala": Color(0.3, 0.95, 1.0)}
+			"evolucion": {"coste": 125, "torreta_req": "criogenica", "mult_alcance": 1.40, "ralentizacion": 0.55, "radio_explosion": 3.2, "color_bala": Color(0.3, 0.95, 1.0)}
 		}
 	},
 	"mortero": {
@@ -966,21 +975,21 @@ const EFECTOS_RAMAS_TORRETA := {
 			"t2": {"radio_explosion": 4.4},
 			"t3": {"mult_danio": 0.35, "critico": 0.15},
 			"t4": {"mult_danio": 0.45, "radio_explosion": 4.8},
-			"evolucion": {"coste": 125, "torreta_req": "pesada", "mult_danio": 0.85, "radio_explosion": 5.4, "mult_danio_area": 0.85, "color_bala": Color(1.0, 0.35, 0.1)}
+			"evolucion": {"coste": 125, "torreta_req": "pesada", "mult_danio": 1.85, "radio_explosion": 5.4, "mult_danio_area": 0.85, "color_bala": Color(1.0, 0.35, 0.1)}
 		},
 		"rama_2": {
 			"t1": {"mult_cadencia": 0.22},
 			"t2": {"mult_alcance": 0.20},
 			"t3": {"mult_cadencia": 0.30},
 			"t4": {"canones": 2},
-			"evolucion": {"coste": 120, "torreta_req": "rapida", "mult_cadencia": 0.55, "empuje_cada_n": 1, "fuerza_empuje": 1.0, "color_bala": Color(1.0, 0.5, 0.1)}
+			"evolucion": {"coste": 120, "torreta_req": "rapida", "mult_cadencia": 1.55, "empuje_cada_n": 1, "fuerza_empuje": 1.0, "color_bala": Color(1.0, 0.5, 0.1)}
 		},
 		"rama_3": {
 			"t1": {"veneno": 16},
 			"t2": {"mult_alcance": 0.25},
 			"t3": {"ralentizacion": 0.35},
 			"t4": {"veneno": 25, "radio_explosion": 4.4},
-			"evolucion": {"coste": 115, "torreta_req": "criogenica", "mult_alcance": 0.40, "veneno": 35, "ralentizacion": 0.50, "color_bala": Color(0.45, 0.9, 1.0)}
+			"evolucion": {"coste": 115, "torreta_req": "criogenica", "mult_alcance": 1.40, "veneno": 35, "ralentizacion": 0.50, "color_bala": Color(0.45, 0.9, 1.0)}
 		}
 	},
 	"escopeta_torreta": {
@@ -989,21 +998,21 @@ const EFECTOS_RAMAS_TORRETA := {
 			"t2": {"piercing": 1},
 			"t3": {"veneno": 18},
 			"t4": {"mult_danio": 0.45, "piercing": 2},
-			"evolucion": {"coste": 95, "torreta_req": "mortero", "mult_danio": 0.90, "piercing": 2, "empuje_cada_n": 1, "fuerza_empuje": 1.3, "color_bala": Color(1.0, 0.4, 0.1)}
+			"evolucion": {"coste": 95, "torreta_req": "mortero", "mult_danio": 1.90, "piercing": 2, "empuje_cada_n": 1, "fuerza_empuje": 1.3, "color_bala": Color(1.0, 0.4, 0.1)}
 		},
 		"rama_2": {
 			"t1": {"mult_cadencia": 0.25},
 			"t2": {"mult_cadencia": 0.25},
 			"t3": {"mult_cadencia": 0.35},
 			"t4": {"canones": 2},
-			"evolucion": {"coste": 90, "torreta_req": "rapida", "mult_cadencia": 0.75, "color_bala": Color(1.0, 0.7, 0.2)}
+			"evolucion": {"coste": 90, "torreta_req": "rapida", "mult_cadencia": 1.75, "color_bala": Color(1.0, 0.7, 0.2)}
 		},
 		"rama_3": {
 			"t1": {"mult_alcance": 0.30},
 			"t2": {"cadena": 1},
 			"t3": {"ralentizacion": 0.35, "mult_alcance": 0.20},
 			"t4": {"critico": 0.25, "cadena": 1},
-			"evolucion": {"coste": 95, "torreta_req": "plasma", "mult_alcance": 0.50, "cadena": 3, "ralentizacion": 0.40, "color_bala": Color(0.35, 0.85, 1.0)}
+			"evolucion": {"coste": 95, "torreta_req": "plasma", "mult_alcance": 1.50, "cadena": 3, "ralentizacion": 0.40, "color_bala": Color(0.35, 0.85, 1.0)}
 		}
 	},
 	"criogenica": {
@@ -1012,30 +1021,30 @@ const EFECTOS_RAMAS_TORRETA := {
 			"t2": {"critico": 0.25},
 			"t3": {"piercing": 2, "mult_danio": 0.50},
 			"t4": {"mult_danio": 0.80, "critico": 0.30},
-			"evolucion": {"coste": 95, "torreta_req": "francotirador", "mult_danio": 1.80, "critico": 0.40, "ralentizacion": 0.55, "color_bala": Color(0.6, 0.95, 1.0)}
+			"evolucion": {"coste": 95, "torreta_req": "francotirador", "mult_danio": 2.80, "critico": 0.40, "ralentizacion": 0.55, "color_bala": Color(0.6, 0.95, 1.0)}
 		},
 		"rama_2": {
 			"t1": {"mult_cadencia": 0.25},
 			"t2": {"ralentizacion": 0.55},
 			"t3": {"mult_cadencia": 0.35},
 			"t4": {"canones": 2},
-			"evolucion": {"coste": 90, "torreta_req": "rapida", "mult_cadencia": 0.55, "ralentizacion": 0.65, "color_bala": Color(0.3, 0.9, 1.0)}
+			"evolucion": {"coste": 90, "torreta_req": "rapida", "mult_cadencia": 1.55, "ralentizacion": 0.65, "color_bala": Color(0.3, 0.9, 1.0)}
 		},
 		"rama_3": {
 			"t1": {"mult_alcance": 0.25},
 			"t2": {"veneno": 12},
 			"t3": {"radio_explosion": 3.0},
 			"t4": {"mult_alcance": 0.30, "ralentizacion": 0.55},
-			"evolucion": {"coste": 100, "torreta_req": "mortero", "mult_alcance": 0.45, "radio_explosion": 4.2, "ralentizacion": 0.70, "color_bala": Color(0.8, 0.98, 1.0)}
+			"evolucion": {"coste": 100, "torreta_req": "mortero", "mult_alcance": 1.45, "radio_explosion": 4.2, "ralentizacion": 0.70, "color_bala": Color(0.8, 0.98, 1.0)}
 		}
 	},
 	"faro": {
 		"rama_1": {
 			"t1": {"aura_buff": 0.08},
-			"t2": {"aura_piercing": 1},
+			"t2": {"aura_buff": 0.08},
 			"t3": {"aura_buff": 0.12},
 			"t4": {"aura_buff": 0.15},
-			"evolucion": {"coste": 110, "torreta_req": "plasma", "aura_buff": 0.50, "aura_piercing": 1, "aura_jugador_vel": 0.20}
+			"evolucion": {"coste": 110, "torreta_req": "plasma", "aura_buff": 0.50, "aura_jugador_vel": 0.20}
 		},
 		"rama_2": {
 			"t1": {"oro_por_ciclo": 3},
@@ -1049,7 +1058,7 @@ const EFECTOS_RAMAS_TORRETA := {
 			"t2": {"mult_alcance": 0.25},
 			"t3": {"aura_jugador_vel": 0.25},
 			"t4": {"mult_alcance": 0.35, "aura_buff": 0.10},
-			"evolucion": {"coste": 115, "torreta_req": "francotirador", "mult_alcance": 0.70, "aura_buff": 0.40, "aura_jugador_vel": 0.30}
+			"evolucion": {"coste": 115, "torreta_req": "francotirador", "mult_alcance": 1.70, "aura_buff": 0.40, "aura_jugador_vel": 0.30}
 		}
 	},
 	"extractor": {
@@ -1058,7 +1067,7 @@ const EFECTOS_RAMAS_TORRETA := {
 			"t2": {"mult_danio": 0.35},
 			"t3": {"oro_por_ciclo": 5},
 			"t4": {"mult_danio": 0.60, "oro_por_ciclo": 6},
-			"evolucion": {"coste": 110, "torreta_req": "pesada", "oro_por_ciclo": 16, "mult_danio": 1.40, "color_bala": Color(1.0, 0.85, 0.1)}
+			"evolucion": {"coste": 110, "torreta_req": "pesada", "oro_por_ciclo": 16, "mult_danio": 2.40, "color_bala": Color(1.0, 0.85, 0.1)}
 		},
 		"rama_2": {
 			"t1": {"mult_cadencia": 0.25, "reduccion_intervalo_oro": 0.8},
@@ -1070,9 +1079,9 @@ const EFECTOS_RAMAS_TORRETA := {
 		"rama_3": {
 			"t1": {"critico": 0.15},
 			"t2": {"veneno": 14},
-			"t3": {"radio_aura": 6.0, "aura_buff": 0.12},
+			"t3": {"mult_alcance": 0.25, "aura_buff": 0.12},
 			"t4": {"mult_alcance": 0.25, "oro_por_ciclo": 5},
-			"evolucion": {"coste": 115, "torreta_req": "faro", "oro_por_ciclo": 10, "intervalo_oro": 5.0, "radio_aura": 7.0, "aura_buff": 0.25, "color_bala": Color(1.0, 0.95, 0.45)}
+			"evolucion": {"coste": 115, "torreta_req": "faro", "oro_por_ciclo": 10, "intervalo_oro": 5.0, "aura_buff": 0.25, "color_bala": Color(1.0, 0.95, 0.45)}
 		}
 	}
 }
@@ -1288,7 +1297,7 @@ func obtener_max_evoluciones_permitidas() -> int:
 	var t4_totales: int = contar_torretas_t4_totales()
 	if t4_totales <= 0:
 		return 0
-	return ceili(float(t4_totales) / 2.0)
+	return floori(float(t4_totales) / 2.0)
 
 func puede_evolucionar_torreta() -> bool:
 	return contar_torretas_evolucionadas_totales() < obtener_max_evoluciones_permitidas()

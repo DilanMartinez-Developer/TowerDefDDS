@@ -294,7 +294,7 @@ func _physics_process(delta: float) -> void:
 	actualizar_holograma()
 
 func intentar_disparar_arma() -> void:
-
+	
 	if cooldown_disparo_arma > 0.0:
 		return
 		
@@ -332,6 +332,8 @@ func intentar_disparar_arma() -> void:
 	mat_bala.albedo_color = color_bala
 	mat_bala.emission_enabled = true
 	mat_bala.emission = color_bala
+	
+	var origen_disparo: Vector3 = boca_canon.global_position if is_instance_valid(boca_canon) else camara.global_position
 		
 	for _i in range(perdigones):
 		var bala: Area3D = escena_bala.instantiate() as Area3D
@@ -341,6 +343,21 @@ func intentar_disparar_arma() -> void:
 		bala.velocidad = vel_bala
 		bala.bonus_perforacion = bonus_perf
 		bala.bonus_cadena = bonus_cad
+		
+		get_tree().current_scene.add_child(bala)
+		bala.global_position = origen_disparo
+		if bala.global_position.distance_to(punto_objetivo) > 0.05:
+			bala.look_at(punto_objetivo, Vector3.UP)
+		else:
+			bala.global_rotation = camara.global_rotation
+			
+		if dispersion > 0.0:
+			bala.rotate_object_local(Vector3.UP, deg_to_rad(randf_range(-dispersion, dispersion)))
+			bala.rotate_object_local(Vector3.RIGHT, deg_to_rad(randf_range(-dispersion * 0.5, dispersion * 0.5)))
+			
+		var malla_bala: CSGSphere3D = bala.get_node_or_null("CSGSphere3D") as CSGSphere3D
+		if malla_bala:
+			malla_bala.material_override = mat_bala
 
 func ejecutar_ataque_melee(tipo: String, info: Dictionary, stats: Dictionary) -> void:
 	var alcance: float = float(info.get("alcance_melee", 2.8))
