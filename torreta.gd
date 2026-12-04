@@ -25,6 +25,10 @@ const NOMBRES_PRIORIDAD := {
 	"cercano": "Más Cercano a la torreta"
 }
 
+var tiempo_sobrecarga_restante: float = 0.0
+const MULT_SOBRECARGA_DANIO: float = 1.45
+const MULT_SOBRECARGA_CADENCIA: float = 1.40
+
 var prioridad_objetivo: String = "primero"
 var oro_invertido_total: int = 0
 
@@ -225,6 +229,9 @@ func construir_etiqueta_3d() -> void:
 func actualizar_etiqueta_3d() -> void:
 	if not label_estado_3d:
 		return
+	if tiempo_sobrecarga_restante > 0.0:
+		label_estado_3d.text += "\n⚡ OVERLOAD (" + ("%.1f" % tiempo_sobrecarga_restante) + "s)"
+		label_estado_3d.modulate = Color(1.0, 0.55, 0.15)
 	var nombre_base: String = nombre_personalizado if nombre_personalizado != "" else String(GameManager.TORRETAS.get(tipo_torreta, {}).get("nombre", "Torreta"))
 	var n1: int = int(niveles_ramas["rama_1"])
 	var n2: int = int(niveles_ramas["rama_2"])
@@ -234,9 +241,9 @@ func actualizar_etiqueta_3d() -> void:
 		niveles_txt += " [T5]"
 	var esp_txt: String = ""
 	match especializacion:
-		"piercing": esp_txt = " [PERFORANTE]"
-		"veneno": esp_txt = " [VENENO]"
-		"cadena": esp_txt = " [CADENA]"
+		"piercing": esp_txt = " [P]"
+		"veneno": esp_txt = " [V]"
+		"cadena": esp_txt = " [C]"
 	label_estado_3d.text = nombre_base + "\n(" + niveles_txt + ")" + esp_txt
 	label_estado_3d.modulate = Color(1.0, 0.85, 0.25) if evolucion_id != "" else Color(0.85, 0.95, 1.0)
 
@@ -377,14 +384,16 @@ func obtener_danio_actual() -> int:
 	var mult_ind: float = 1.0 + float(bonus["danio"])
 	var mult_ronda: float = 1.0 + (danio_por_ronda_evo * float(obtener_oleadas_colocada()))
 	var mult_aura: float = 1.0 + bonus_aura_cacheado
-	return max(1, roundi(float(danio_bala) * mult_carta * mult_ind * mult_evo_danio * mult_ronda * mult_aura))
+	var mult_overload_d: float = MULT_SOBRECARGA_DANIO if tiempo_sobrecarga_restante > 0.0 else 1.0
+	return max(1, roundi(float(danio_bala) * mult_carta * mult_ind * mult_evo_danio * mult_ronda * mult_aura * mult_overload_d))
 
 func obtener_intervalo_actual() -> float:
 	var mult_carta: float = float(GameManager.mult_cadencia_por_tipo.get(tipo_torreta, 1.0))
 	var bonus: Dictionary = obtener_bonus_ramas()
 	var mult_ind: float = 1.0 + float(bonus["cadencia"])
 	var mult_aura: float = 1.0 + bonus_aura_cacheado
-	return max(0.06, cadencia_disparo / (mult_carta * mult_ind * mult_evo_cadencia * mult_aura))
+	var mult_overload_c: float = MULT_SOBRECARGA_CADENCIA if tiempo_sobrecarga_restante > 0.0 else 1.0
+	return max(0.06, cadencia_disparo / (mult_carta * mult_ind * mult_evo_cadencia * mult_aura * mult_overload_c))
 
 func obtener_alcance_actual() -> float:
 	var mult_carta: float = float(GameManager.mult_alcance_por_tipo.get(tipo_torreta, 1.0))
@@ -408,6 +417,12 @@ func _process(delta: float) -> void:
 		
 	actualizar_animacion_disparo(delta)
 		
+	if tiempo_sobrecarga_restante > 0.0:
+		tiempo_sobrecarga_restante = max(0.0, tiempo_sobrecarga_restante - delta)
+		timer_disparo.wait_time = obtener_intervalo_actual()
+		if tiempo_sobrecarga_restante <= 0.0:
+			timer_disparo.wait_time = obtener_intervalo_actual()
+
 	if oro_por_ciclo_base > 0 and GameManager.esta_en_combate():
 		acumulador_oro += delta
 		if acumulador_oro >= intervalo_oro_base:
@@ -469,16 +484,28 @@ func mostrar_flotante_oro_extractor(cantidad: int) -> void:
 	tw.tween_property(lbl, "modulate:a", 0.0, 0.85).set_delay(0.2)
 	tw.chain().tween_callback(lbl.queue_free)
 
+func activar_sobrecarga(duracion: float = 6.0) -> void:
+	if es_soporte_aura:
+		return
+	tiempo_sobrecarga_restante = max(tiempo_sobrecarga_restante, duracion)
+	timer_disparo.wait_time = obtener_intervalo_actual()
+	if not timer_disparo.is_stopped():
+		timer_disparo.start()
+	actualizar_etiqueta_3d()
+
 func seleccionar_mejor_objetivo() -> Node3D:
 	if enemigos_en_rango.is_empty():
 		return null
 	if enemigos_en_rango.size() == 1:
 		return enemigos_en_rango[0]
-		
+
 	var mejor: Node3D = enemigos_en_rango[0]
 	var mejor_valor: float = -INF if prioridad_objetivo != "ultimo" and prioridad_objetivo != "cercano" else INF
 	
 	for cuerpo_ene: Node3D in enemigos_en_rango:
+		if is_instance_valid(GameManager.objetivo_marcado_cuerpo) and GameManager.objetivo_marcado_cuerpo in enemigos_en_rango:
+			return GameManager.objetivo_marcado_cuerpo
+
 		if not is_instance_valid(cuerpo_ene):
 			continue
 		var path_follow: Node = cuerpo_ene.get_parent()

@@ -17,7 +17,7 @@ var panel_recompensa_boss: Panel
 var panel_mejora_torreta: PanelContainer
 var torreta_inspeccionada: Node3D = null
 var label_prompt_torreta: Label
-
+var label_interaccion_activa: Label
 
 var flash_danio_base: ColorRect
 var vida_anterior: int = 100
@@ -36,7 +36,7 @@ func _ready() -> void:
 	construir_tabla_pausa()
 	construir_boton_tablet_hud()
 	construir_ui_mejora_torreta()
-
+	construir_ui_interaccion_activa()
 	
 	construir_aviso_rapido()
 	construir_monitor_rendimiento()
@@ -611,6 +611,8 @@ func _process(_delta: float) -> void:
 	else:
 		label_prompt_torreta.visible = false
 
+	actualizar_ui_interaccion_activa()
+
 func construir_ui_mejora_torreta() -> void:
 	label_prompt_torreta = Label.new()
 	label_prompt_torreta.text = "[F] Mejorar / Evolucionar Torreta"
@@ -881,3 +883,37 @@ func mostrar_aviso_rapido(mensaje: String, color: Color = Color(1.0, 0.85, 0.3))
 	tween_aviso.tween_interval(1.2)
 	tween_aviso.tween_property(label_aviso_rapido, "modulate:a", 0.0, 0.35)
 	tween_aviso.tween_callback(func(): label_aviso_rapido.visible = false)
+
+func construir_ui_interaccion_activa() -> void:
+	label_interaccion_activa = Label.new()
+	label_interaccion_activa.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label_interaccion_activa.set_anchors_preset(Control.PRESET_CENTER)
+	label_interaccion_activa.offset_left = -260
+	label_interaccion_activa.offset_right = 260
+	label_interaccion_activa.offset_top = 72
+	label_interaccion_activa.offset_bottom = 115
+	label_interaccion_activa.add_theme_font_size_override("font_size", 14)
+	label_interaccion_activa.add_theme_constant_override("outline_size", 4)
+	label_interaccion_activa.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	add_child(label_interaccion_activa)
+
+func actualizar_ui_interaccion_activa() -> void:
+	if not label_interaccion_activa:
+		return
+	if GameManager.esta_pausado or GameManager.esta_game_over:
+		label_interaccion_activa.visible = false
+		return
+		
+	label_interaccion_activa.visible = true
+	var cd_sc: float = GameManager.cooldown_sobrecarga_jugador
+	var txt_sc: String = "[R] Sobrecarga: LISTA" if cd_sc <= 0.0 else ("[R] Sobrecarga CD: %.1fs" % cd_sc)
+	var color_sc: Color = Color(1.0, 0.72, 0.2) if cd_sc <= 0.0 else Color(0.75, 0.75, 0.8)
+	
+	var txt_marcado: String = "Clic Der: Marcar"
+	if GameManager.tiempo_objetivo_marcado > 0.0 and is_instance_valid(GameManager.objetivo_marcado_cuerpo):
+		txt_marcado = "Objetivo Marcado (%.1fs)" % GameManager.tiempo_objetivo_marcado
+		
+	var txt_melee: String = "Cuchillo (<=35% HP): Remate +Oro/-CD" if GameManager.arma_equipada == "cuchillo" else ""
+	
+	label_interaccion_activa.text = txt_sc + "  |  " + txt_marcado + ("\n" + txt_melee if txt_melee != "" else "")
+	label_interaccion_activa.add_theme_color_override("font_color", color_sc)

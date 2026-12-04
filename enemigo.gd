@@ -28,6 +28,9 @@ var acumulador_pulso_medico: float = 0.0
 const INTERVALO_PULSO_MEDICO: float = 3.5
 const RADIO_PULSO_MEDICO: float = 4.8
 
+var esta_marcado: bool = false
+var marcador_3d: Label3D = null
+
 # --- ESTADO DE VENENO (DoT) ---
 var veneno_danio_tick: int = 0
 var veneno_tiempo_restante: float = 0.0
@@ -42,6 +45,9 @@ var ralentizacion_tiempo: float = 0.0
 func _ready() -> void:
 	vida_actual = vida_maxima
 	actualizar_barra_vida()
+
+func _exit_tree() -> void:
+	establecer_marcado(false)
 
 func configurar_tipo(tipo: String, numero_oleada: int = 1, como_boss: bool = false) -> void:
 	tipo_enemigo = tipo
@@ -165,6 +171,19 @@ func _process(delta: float) -> void:
 		
 	procesar_veneno(delta)
 	
+	if esta_marcado:
+		var sigue_valido: bool = (
+			is_inside_tree()
+			and is_instance_valid(cuerpo)
+			and cuerpo.is_inside_tree()
+			and vida_actual > 0
+			and GameManager.objetivo_marcado_cuerpo == cuerpo
+		)
+		if not sigue_valido:
+			establecer_marcado(false)
+		elif is_instance_valid(marcador_3d):
+			marcador_3d.global_position = cuerpo.global_position + Vector3(0.0, 2.05 * scale.y, 0.0)
+
 	if es_medico:
 		acumulador_pulso_medico += delta
 		if acumulador_pulso_medico >= INTERVALO_PULSO_MEDICO:
@@ -295,13 +314,42 @@ func actualizar_tinte_estado() -> void:
 		color_res = color_res.lerp(Color(0.25, 0.85, 1.0), 0.5)
 	material_enemigo.albedo_color = color_res
 
+func establecer_marcado(activo: bool) -> void:
+	esta_marcado = activo
+	if activo:
+		if not is_instance_valid(marcador_3d) and is_instance_valid(cuerpo) and cuerpo.is_inside_tree():
+			marcador_3d = Label3D.new()
+			marcador_3d.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			marcador_3d.no_depth_test = true
+			marcador_3d.text = "▼ OBJETIVO ▼"
+			marcador_3d.font_size = 44
+			marcador_3d.pixel_size = 0.0075
+			marcador_3d.outline_size = 6
+			marcador_3d.modulate = Color(1.0, 0.3, 0.25)
+			get_tree().current_scene.add_child(marcador_3d)
+			marcador_3d.global_position = cuerpo.global_position + Vector3(0.0, 2.05 * scale.y, 0.0)
+	else:
+		esta_marcado = false
+		if is_instance_valid(marcador_3d):
+			marcador_3d.queue_free()
+		marcador_3d = null
+
 func recibir_danio(cantidad: int, tipo_visual: String = "normal") -> void:
+
 	if cantidad <= 0 or vida_actual <= 0:
 		return
-		
+
+	var esta_marcado: bool = false
+	var marcador_3d: Label3D = null
+
 	var danio_efectivo: int = cantidad
 	var visual_final: String = tipo_visual
 	
+	if esta_marcado and tipo_visual != "veneno":
+		danio_efectivo = max(1, roundi(float(danio_efectivo) * 1.20))
+		if visual_final == "normal":
+			visual_final = "marcado"
+
 	# El Blindado reduce daño plano directo (el Veneno ignora armadura)
 	if armadura_plana > 0 and tipo_visual != "veneno":
 		danio_efectivo = max(2, cantidad - armadura_plana)
@@ -366,6 +414,9 @@ func intentar_mostrar_numero_flotante(cantidad: int, tipo_visual: String) -> voi
 	lbl.outline_modulate = Color(0.0, 0.0, 0.0, 0.9)
 	
 	match tipo_visual:
+		"marcado":
+			lbl.text = str(cantidad) + "★"
+			lbl.modulate = Color(1.0, 0.42, 0.35)
 		"critico":
 			lbl.text = str(cantidad) + "!"
 			lbl.font_size = 56

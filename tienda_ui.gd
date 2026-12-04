@@ -10,6 +10,9 @@ var label_estado_tienda: Label
 var boton_reroll: Button
 var tabs: TabContainer
 
+var contenedor_presets: HBoxContainer
+var boton_reroll_parcial: Button
+
 var cartas_actuales: Array[Dictionary] = []
 var coste_reroll_actual: int = 5
 var jugador_en_zona_fisica: bool = false
@@ -139,6 +142,11 @@ func construir_interfaz() -> void:
 	var fila_reroll := HBoxContainer.new()
 	tab_cartas.add_child(fila_reroll)
 	
+	boton_reroll_parcial = Button.new()
+	boton_reroll_parcial.custom_minimum_size = Vector2(280, 40)
+	boton_reroll_parcial.pressed.connect(_on_reroll_parcial_pressed)
+	fila_reroll.add_child(boton_reroll_parcial)
+
 	boton_reroll = Button.new()
 	boton_reroll.custom_minimum_size = Vector2(260, 40)
 	boton_reroll.pressed.connect(_on_reroll_pressed)
@@ -147,6 +155,10 @@ func construir_interfaz() -> void:
 	var sep := HSeparator.new()
 	tab_cartas.add_child(sep)
 	
+	contenedor_presets = HBoxContainer.new()
+	contenedor_presets.add_theme_constant_override("separation", 8)
+	tab_cartas.add_child(contenedor_presets)
+
 	label_titulo_deck = Label.new()
 	label_titulo_deck.add_theme_font_size_override("font_size", 17)
 	label_titulo_deck.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25))
@@ -350,6 +362,10 @@ func actualizar_vista() -> void:
 	boton_reroll.text = "Refrescar Cartas (" + str(precio_reroll) + " Oro)"
 	boton_reroll.disabled = GameManager.oro < precio_reroll
 	
+	var precio_parcial: int = obtener_coste_reroll_parcial()
+	boton_reroll_parcial.text = "Renovar No Compradas (" + str(precio_parcial) + " Oro)"
+	boton_reroll_parcial.disabled = GameManager.oro < precio_parcial
+	
 	actualizar_vista_deck()
 	actualizar_vista_herreria()
 	actualizar_vista_cuartel()
@@ -455,7 +471,37 @@ func actualizar_vista_herreria() -> void:
 			btn_eq.pressed.connect(func(): GameManager.equipar_arma(tipo))
 			vb.add_child(btn_eq)
 
+func actualizar_vista_presets() -> void:
+	for hijo in contenedor_presets.get_children():
+		hijo.queue_free()
+		
+	var lbl_p := Label.new()
+	lbl_p.text = "Presets de Mazo:"
+	lbl_p.add_theme_color_override("font_color", Color(0.8, 0.9, 1.0))
+	contenedor_presets.add_child(lbl_p)
+	
+	for p_idx in range(GameManager.MAX_PRESETS_DECK):
+		var preset_actual: Array = GameManager.presets_deck[p_idx] if p_idx < GameManager.presets_deck.size() else []
+		var tiene_datos: bool = not preset_actual.is_empty()
+		
+		var btn_cargar := Button.new()
+		btn_cargar.text = "Cargar Mazo " + str(p_idx + 1) + (" (" + str(preset_actual.size()) + ")" if tiene_datos else " [Vacío]")
+		btn_cargar.disabled = not tiene_datos
+		btn_cargar.pressed.connect(func():
+			GameManager.cargar_preset_deck(p_idx)
+		)
+		contenedor_presets.add_child(btn_cargar)
+		
+		var btn_guardar := Button.new()
+		btn_guardar.text = "Guardar #" + str(p_idx + 1)
+		btn_guardar.disabled = GameManager.deck_cartas.is_empty()
+		btn_guardar.pressed.connect(func():
+			GameManager.guardar_preset_deck(p_idx)
+		)
+		contenedor_presets.add_child(btn_guardar)
+
 func actualizar_vista_deck() -> void:
+	actualizar_vista_presets()
 	label_titulo_deck.text = "TU DECK EQUIPADO (" + str(GameManager.deck_cartas.size()) + " / " + str(GameManager.max_slots_deck) + " ranuras):"
 	
 	for hijo in contenedor_deck.get_children():
@@ -468,14 +514,15 @@ func actualizar_vista_deck() -> void:
 		contenedor_deck.add_child(lbl_vacio)
 		return
 		
-	for idx in range(GameManager.deck_cartas.size()):
+	var total_cartas: int = GameManager.deck_cartas.size()
+	for idx in range(total_cartas):
 		var carta: Dictionary = GameManager.deck_cartas[idx]
 		var rareza: String = String(carta.get("rareza", "comun"))
 		var info_r: Dictionary = GameManager.RAREZAS_INFO[rareza]
 		var color_r: Color = info_r["color"]
 		
 		var slot_panel := PanelContainer.new()
-		slot_panel.custom_minimum_size = Vector2(210, 95)
+		slot_panel.custom_minimum_size = Vector2(220, 102)
 		contenedor_deck.add_child(slot_panel)
 		
 		var vb := VBoxContainer.new()
@@ -483,7 +530,7 @@ func actualizar_vista_deck() -> void:
 		slot_panel.add_child(vb)
 		
 		var lbl_nom := Label.new()
-		lbl_nom.text = String(carta["titulo"]) + " [" + String(info_r["nombre"]) + "]"
+		lbl_nom.text = str(idx + 1) + ". " + String(carta["titulo"]) + " [" + String(info_r["nombre"]) + "]"
 		lbl_nom.autowrap_mode = TextServer.AUTOWRAP_WORD
 		lbl_nom.add_theme_font_size_override("font_size", 13)
 		lbl_nom.add_theme_color_override("font_color", color_r)
@@ -496,11 +543,41 @@ func actualizar_vista_deck() -> void:
 		lbl_ef.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		vb.add_child(lbl_ef)
 		
+		var fila_acciones := HBoxContainer.new()
+		fila_acciones.add_theme_constant_override("separation", 4)
+		vb.add_child(fila_acciones)
+		
+		var btn_izq := Button.new()
+		btn_izq.text = "◀"
+		btn_izq.add_theme_font_size_override("font_size", 11)
+		btn_izq.disabled = idx <= 0
+		btn_izq.pressed.connect(func():
+			GameManager.mover_carta_en_deck(idx, idx - 1)
+		)
+		fila_acciones.add_child(btn_izq)
+		
+		var btn_der := Button.new()
+		btn_der.text = "▶"
+		btn_der.add_theme_font_size_override("font_size", 11)
+		btn_der.disabled = idx >= total_cartas - 1
+		btn_der.pressed.connect(func():
+			GameManager.mover_carta_en_deck(idx, idx + 1)
+		)
+		fila_acciones.add_child(btn_der)
+		
+		var recupero_oro: int = GameManager.obtener_oro_reciclaje_carta(carta)
 		var btn_descartar := Button.new()
-		btn_descartar.text = "Descartar"
+		btn_descartar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn_descartar.text = ("Reciclar (+" + str(recupero_oro) + "g)") if recupero_oro > 0 else "Descartar"
 		btn_descartar.add_theme_font_size_override("font_size", 11)
-		btn_descartar.pressed.connect(func(): GameManager.descartar_carta_del_deck(idx))
-		vb.add_child(btn_descartar)
+		btn_descartar.pressed.connect(func():
+			GameManager.descartar_carta_del_deck(idx)
+		)
+		fila_acciones.add_child(btn_descartar)
+
+func obtener_coste_reroll_parcial() -> int:
+	var base_parcial: float = max(2.0, float(coste_reroll_actual) * 0.6)
+	return max(2, roundi(base_parcial * GameManager.obtener_multiplicador_tienda()))
 
 func comprar_carta(indice: int) -> void:
 	var carta: Dictionary = cartas_actuales[indice]
@@ -520,6 +597,32 @@ func _on_reroll_pressed() -> void:
 		coste_reroll_actual += 4
 		generar_cartas_tienda()
 		actualizar_vista()
+
+func _on_reroll_parcial_pressed() -> void:
+	var precio: int = obtener_coste_reroll_parcial()
+	if not GameManager.gastar_oro(precio):
+		return
+	var oferta_fresca: Array[Dictionary] = []
+	var respaldo: Array[Dictionary] = cartas_actuales.duplicate(true)
+	generar_cartas_tienda()
+	oferta_fresca = cartas_actuales.duplicate(true)
+	cartas_actuales.clear()
+	
+	var idx_fresco: int = 0
+	for i in range(respaldo.size()):
+		if bool(respaldo[i].get("comprada", false)):
+			cartas_actuales.append(respaldo[i])
+		elif idx_fresco < oferta_fresca.size():
+			cartas_actuales.append(oferta_fresca[idx_fresco])
+			idx_fresco += 1
+		else:
+			cartas_actuales.append(respaldo[i])
+			
+	coste_reroll_actual += 2
+	actualizar_vista()
+
+func res_respaldo_size(arr: Array[Dictionary]) -> int:
+	return arr.size()
 
 func actualizar_vista_cuartel() -> void:
 	for hijo in contenedor_cuartel.get_children():

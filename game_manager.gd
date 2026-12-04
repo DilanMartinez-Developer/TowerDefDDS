@@ -21,6 +21,18 @@ signal boss_vida_cambiada(vida_actual: int, vida_maxima: int)
 signal boss_finalizado
 signal recompensa_boss_solicitada(opciones: Array[Dictionary])
 
+
+# En la sección de señales:
+signal objetivo_marcado_cambiado(enemigo_cuerpo: Node3D)
+signal sobrecarga_jugador_actualizada(restante: float, cooldown: float)
+
+# En variables de estado de interacción activa:
+var objetivo_marcado_cuerpo: Node3D = null
+var tiempo_objetivo_marcado: float = 0.0
+var cooldown_sobrecarga_jugador: float = 0.0
+const COOLDOWN_SOBRECARGA_BASE: float = 14.0
+const DURACION_SOBRECARGA_TORRETA: float = 6.0
+
 # --- AJUSTES INGAME ---
 signal ajustes_cambiados
 
@@ -373,6 +385,8 @@ var max_slots_deck: int = 8
 var deck_cartas: Array[Dictionary] = []
 var cartas_compradas_totales: int = 0
 var bonus_vida_maxima_cartas: int = 0
+const MAX_PRESETS_DECK: int = 3
+var presets_deck: Array[Array] = [[], [], []]
 
 func crear_diccionario_torretas_uno() -> Dictionary:
 	return {
@@ -1393,6 +1407,14 @@ func reiniciar_partida() -> void:
 	var niv_oro_ini: int = obtener_nivel_meta("eco_oro_ini")
 	var niv_merc: int = obtener_nivel_meta("eco_extractor")
 	var niv_vida_ini: int = obtener_nivel_meta("bas_vida")
+	presets_deck = [[], [], []]
+
+	objetivo_marcado_cambiado.emit(null) 
+	sobrecarga_jugador_actualizada.emit(0.0, 0.0)
+
+	objetivo_marcado_cuerpo = null
+	tiempo_objetivo_marcado = 0.0 
+	cooldown_sobrecarga_jugador = 0.0
 	
 	oro = 10 + (niv_core * 2) + (niv_oro_ini * 3) + (niv_merc * 15)
 	vida_base_maxima = 100 + (niv_core * 5) + (niv_vida_ini * 15)
@@ -1459,7 +1481,48 @@ func reiniciar_partida() -> void:
 	boss_finalizado.emit()
 	pausa_cambiada.emit(false)
 
+# --- Mecanicas FPS
+func actualizar_interacciones_activas(delta: float) -> void:
+	if esta_pausado or esta_game_over:
+		return
+	if cooldown_sobrecarga_jugador > 0.0:
+		cooldown_sobrecarga_jugador = max(0.0, cooldown_sobrecarga_jugador - delta)
+	if tiempo_objetivo_marcado > 0.0:
+		tiempo_objetivo_marcado = max(0.0, tiempo_objetivo_marcado - delta)
+		var objetivo_ok: bool = false
+		if is_instance_valid(objetivo_marcado_cuerpo) and objetivo_marcado_cuerpo.is_inside_tree():
+			var ene_nodo: Node = objetivo_marcado_cuerpo.get_parent()
+			if is_instance_valid(ene_nodo) and ene_nodo.is_inside_tree():
+				if not ("vida_actual" in ene_nodo) or int(ene_nodo.vida_actual) > 0:
+					objetivo_ok = true
+		if tiempo_objetivo_marcado <= 0.0 or not objetivo_ok:
+			limpiar_objetivo_marcado()
+	sobrecarga_jugador_actualizada.emit(0.0, cooldown_sobrecarga_jugador)
+
+func marcar_objetivo_prioritario(cuerpo_enemigo: Node3D, duracion: float = 7.0) -> void:
+	if not is_instance_valid(cuerpo_enemigo) or not cuerpo_enemigo.is_in_group("enemigos"):
+		return
+	var ene_nodo: Node = cuerpo_enemigo.get_parent()
+	if is_instance_valid(ene_nodo) and "vida_actual" in ene_nodo and int(ene_nodo.vida_actual) <= 0:
+		return
+	objetivo_marcado_cuerpo = cuerpo_enemigo
+	tiempo_objetivo_marcado = duracion
+	objetivo_marcado_cambiado.emit(objetivo_marcado_cuerpo)
+
+func limpiar_objetivo_marcado() -> void:
+	objetivo_marcado_cuerpo = null
+	tiempo_objetivo_marcado = 0.0
+	objetivo_marcado_cambiado.emit(null)
+
+func reducir_cooldown_sobrecarga(segundos: float) -> void:
+	if segundos <= 0.0 or cooldown_sobrecarga_jugador <= 0.0:
+		return
+	cooldown_sobrecarga_jugador = max(0.0, cooldown_sobrecarga_jugador - segundos)
+	sobrecarga_jugador_actualizada.emit(0.0, cooldown_sobrecarga_jugador)
+
 # --- GESTIÓN DE ARMAS PERSONALES ---
+
+
 func equipar_arma(tipo: String) -> void:
 	if not (tipo in armas_desbloqueadas):
 		return
@@ -1529,6 +1592,79 @@ func obtener_estadisticas_arma(tipo: String) -> Dictionary:
 	}
 
 # --- GESTIÓN DE DECK Y CARTAS ---
+func mover_carta_en_deck(indice_origen: int, indice_destino: int) -> bool:
+	if indice_origen < 0 or indice_origen >= deck_cartas.size():
+		return false
+	if indice_destino < 0 or indice_destino >= deck_cartas.size():
+		return false
+	if indice_origen == indice_destino:
+		return false
+		
+	var carta_movida: Dictionary = deck_cartas[indice_origen]
+	deck_cartas.remove_at(indice_origen)
+	deck_cartas.insert(indice_destino, carta_movida)
+	recalcular_estadisticas_deck()
+	deck_actualizado.emit()
+	return true
+
+func obtener_oro_reciclaje_carta(carta: Dictionary) -> int:
+	var coste_base: float = float(carta.get("coste_base_rareza", 10))
+	if coste_base <= 0.0:
+		return 0
+	var rareza: String = String(carta.get("rareza", "comun"))
+	var factor_rareza: float = 0.25
+	match rareza:
+		"rara": factor_rareza = 0.30
+		"epica": factor_rareza = 0.35
+	var reembolso: float = coste_base * factor_rareza * obtener_multiplicador_tienda()
+	return max(2, roundi(reembolso))
+
+func descartar_carta_del_deck(indice: int) -> int:
+	if indice < 0 or indice >= deck_cartas.size():
+		return 0
+	var carta_retirada: Dictionary = deck_cartas[indice]
+	var reembolso_oro: int = obtener_oro_reciclaje_carta(carta_retirada)
+	deck_cartas.remove_at(indice)
+	if reembolso_oro > 0 and not esta_game_over:
+		oro += reembolso_oro
+		oro_cambiado.emit(oro)
+	recalcular_estadisticas_deck()
+	deck_actualizado.emit()
+	return reembolso_oro
+
+func guardar_preset_deck(slot_preset: int) -> bool:
+	if slot_preset < 0 or slot_preset >= MAX_PRESETS_DECK:
+		return false
+	while presets_deck.size() < MAX_PRESETS_DECK:
+		presets_deck.append([])
+	var copia: Array[Dictionary] = []
+	for carta: Dictionary in deck_cartas:
+		copia.append(carta.duplicate(true))
+	presets_deck[slot_preset] = copia
+	deck_actualizado.emit()
+	return true
+
+func cargar_preset_deck(slot_preset: int) -> bool:
+	if slot_preset < 0 or slot_preset >= MAX_PRESETS_DECK or slot_preset >= presets_deck.size():
+		return false
+	var preset_raw: Array = presets_deck[slot_preset]
+	if preset_raw.is_empty():
+		return false
+		
+	var nuevo_deck: Array[Dictionary] = []
+	for item: Variant in preset_raw:
+		if item is Dictionary:
+			var c: Dictionary = (item as Dictionary).duplicate(true)
+			if String(c.get("id", "")) == "gen_slots_deck":
+				continue
+			if nuevo_deck.size() < max_slots_deck:
+				nuevo_deck.append(c)
+				
+	deck_cartas = nuevo_deck
+	recalcular_estadisticas_deck()
+	deck_actualizado.emit()
+	return true
+
 func obtener_indice_carta_en_deck(id_carta: String) -> int:
 	for i in range(deck_cartas.size()):
 		if String(deck_cartas[i].get("id", "")) == id_carta:
@@ -1584,13 +1720,6 @@ func equipar_carta_en_deck(carta: Dictionary) -> bool:
 	recalcular_estadisticas_deck()
 	deck_actualizado.emit()
 	return true
-
-func descartar_carta_del_deck(indice: int) -> void:
-	if indice < 0 or indice >= deck_cartas.size():
-		return
-	deck_cartas.remove_at(indice)
-	recalcular_estadisticas_deck()
-	deck_actualizado.emit()
 
 func recalcular_estadisticas_deck() -> void:
 	mult_danio_por_tipo = crear_diccionario_torretas_uno()

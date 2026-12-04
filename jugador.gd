@@ -65,6 +65,7 @@ func _ready() -> void:
 	GameManager.seleccion_torreta_cambiada.connect(_on_seleccion_torreta_cambiada)
 	GameManager.arma_equipada_cambiada.connect(actualizar_visual_arma)
 	GameManager.pausa_cambiada.connect(_on_pausa_cambiada)
+	GameManager.objetivo_marcado_cambiado.connect(_on_objetivo_marcado_cambiado)
 
 func construir_arma_3d() -> void:
 	pivote_arma = Node3D.new()
@@ -229,6 +230,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.keycode == KEY_Q and GameManager.torreta_seleccionada != "":
 			GameManager.seleccionar_torreta("")
 			return
+		elif event.keycode == KEY_R:
+			intentar_sobrecargar_torreta_mirada()
+			get_viewport().set_input_as_handled()
+			return
 			
 	if event.is_action_pressed("interactuar"):
 		var torreta_mirada: Node3D = obtener_torreta_mirada()
@@ -254,6 +259,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif GameManager.torreta_seleccionada != "":
 				GameManager.seleccionar_torreta("")
 				get_viewport().set_input_as_handled()
+			else:
+				var enemigo_mirado: Node3D = obtener_enemigo_mirado()
+				if is_instance_valid(enemigo_mirado):
+					GameManager.marcar_objetivo_prioritario(enemigo_mirado)
+					var hud: Node = get_tree().current_scene.find_child("HUD", true, false)
+					if hud and hud.has_method("mostrar_aviso_rapido"):
+						hud.mostrar_aviso_rapido("Objetivo prioritario marcado (+20% daño)", Color(1.0, 0.35, 0.3))
+					get_viewport().set_input_as_handled()
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			if tablet_en_mano:
 				alternar_zoom_tablet()
@@ -262,8 +275,10 @@ func _unhandled_input(event: InputEvent) -> void:
 				intentar_construir_torreta()
 			else:
 				intentar_disparar_arma()
+					
 
 func _physics_process(delta: float) -> void:
+	GameManager.actualizar_interacciones_activas(delta)
 	if cooldown_disparo_arma > 0.0:
 		cooldown_disparo_arma = max(0.0, cooldown_disparo_arma - delta)
 		
@@ -398,11 +413,25 @@ func ejecutar_ataque_melee(tipo: String, info: Dictionary, stats: Dictionary) ->
 			danio_final = roundi(float(danio_base) * GameManager.mult_danio_critico)
 			tipo_visual = "critico"
 			
+		var vida_antes: int = int(mejor_enemigo.vida_actual) if "vida_actual" in mejor_enemigo else danio_final
+		var vida_max_ene: int = int(mejor_enemigo.vida_maxima) if "vida_maxima" in mejor_enemigo else vida_antes
+		var umbral_remate: int = max(1, roundi(float(vida_max_ene) * 0.35))
+		var es_remate_habil: bool = (vida_antes <= umbral_remate) or (danio_final >= vida_antes)
+		
 		mejor_enemigo.recibir_danio(danio_final, tipo_visual)
 		GameManager.registrar_danio_torreta("arma_" + tipo, danio_final)
 		
 		if GameManager.danio_veneno_por_segundo > 0 and mejor_enemigo.has_method("aplicar_veneno"):
 			mejor_enemigo.aplicar_veneno(GameManager.danio_veneno_por_segundo, GameManager.duracion_veneno, "arma_" + tipo)
+			
+		if es_remate_habil:
+			var oro_base_ene: int = int(mejor_enemigo.recompensa_oro) if "recompensa_oro" in mejor_enemigo else 2
+			var bono_oro_remate: int = max(2, roundi(float(oro_base_ene) * 0.5))
+			GameManager.ganar_oro(bono_oro_remate)
+			GameManager.reducir_cooldown_sobrecarga(2.5)
+			var hud: Node = get_tree().current_scene.find_child("HUD", true, false)
+			if hud and hud.has_method("mostrar_aviso_rapido"):
+				hud.mostrar_aviso_rapido("¡Remate melee! +" + str(bono_oro_remate) + " Oro | -2.5s CD Sobrecarga", Color(1.0, 0.78, 0.2))
 
 func actualizar_animacion_arma(delta: float, en_movimiento: bool) -> void:
 	if not pivote_arma:
@@ -466,6 +495,43 @@ func actualizar_animacion_tablet(delta: float, en_movimiento: bool) -> void:
 	
 	if not tablet_en_mano and pivote_tablet.position.distance_to(POS_TABLET_GUARDADA) < 0.03:
 		pivote_tablet.visible = false
+
+func intentar_sobrecargar_torreta_mirada() -> void:
+	var hud: Node = get_tree().current_scene.find_child("HUD", true, false)
+	if GameManager.cooldown_sobrecarga_jugador > 0.0:
+		if hud and hud.has_method("mostrar_aviso_rapido"):
+			hud.mostrar_aviso_rapido("Sobrecarga en enfriamiento (%.1fs)" % GameManager.cooldown_sobrecarga_jugador, Color(1.0, 0.55, 0.25))
+		return
+		
+	var torreta_mirada: Node3D = obtener_torreta_mirada()
+	if not is_instance_valid(torreta_mirada):
+		if hud and hud.has_method("mostrar_aviso_rapido"):
+			hud.mostrar_aviso_rapido("Apunta a una torreta cercana para sobrecargarla [R]", Color(0.85, 0.85, 0.9))
+		return
+		
+	if torreta_mirada.has_method("activar_sobrecarga"):
+		torreta_mirada.activar_sobrecarga(GameManager.DURACION_SOBRECARGA_TORRETA)
+		GameManager.cooldown_sobrecarga_jugador = GameManager.COOLDOWN_SOBRECARGA_BASE
+		GameManager.sobrecarga_jugador_actualizada.emit(GameManager.DURACION_SOBRECARGA_TORRETA, GameManager.cooldown_sobrecarga_jugador)
+		if hud and hud.has_method("mostrar_aviso_rapido"):
+			hud.mostrar_aviso_rapido("¡Torreta sobrecargada! +45% Daño / +40% Cadencia (6s)", Color(1.0, 0.65, 0.15))
+
+func obtener_enemigo_mirado() -> Node3D:
+	if not raycast.is_colliding():
+		return null
+	var col: Object = raycast.get_collider()
+	if col is Node3D and (col as Node3D).is_in_group("enemigos"):
+		return col as Node3D
+	return null
+
+func _on_objetivo_marcado_cambiado(cuerpo_marcado: Node3D) -> void:
+	for nodo: Node in get_tree().get_nodes_in_group("enemigos"):
+		var cuerpo_ene: Node3D = nodo as Node3D
+		if not is_instance_valid(cuerpo_ene):
+			continue
+		var ene_nodo: Node = cuerpo_ene.get_parent()
+		if is_instance_valid(ene_nodo) and ene_nodo.has_method("establecer_marcado"):
+			ene_nodo.establecer_marcado(cuerpo_ene == cuerpo_marcado)
 
 func _on_seleccion_torreta_cambiada(tipo: String) -> void:
 	if tipo != "" and tablet_en_mano:
